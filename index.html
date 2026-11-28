@@ -3291,7 +3291,7 @@
             <button id="loginBtn" class="login-btn" onclick="appLogin()">LOGIN & PLAY</button>
             <button class="guest-btn" onclick="playAsGuest()">PLAY AS GUEST</button>
             <p class="account-note">Playing as guest keeps progress on this device only. Log in with the same email on every phone and tablet to share friends, coins, and streak.</p>
-            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-11-28a</p>
+            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-11-28b</p>
             <button type="button" class="guest-btn collection-menu-btn" onclick="openCollection()">CHARACTER COLLECTION</button>
 
             <div id="login-status" role="status" aria-live="polite"></div>
@@ -4326,7 +4326,7 @@
         var serverSeen = false;
         var extraCloudDocs = [];
         var cloudStatusText = '';
-        var APP_BUILD = '2026-11-28a';
+        var APP_BUILD = '2026-11-28b';
         var latestKnownBuild = '';
         var playMode = 'classic';
         var pendingTestChoice = null;
@@ -6772,6 +6772,91 @@
                     return { kind: 'timejump', dir: 'back', start: fmtT(bh, bm), mid: fmtT(bh, 0), hop1: bm, hop2: bdur - bm, totalDur: bdur };
                 }
             }
+            if (cat.indexOf('money') !== -1 || /change/i.test(rawQ)) {
+                var paidEur = rawQ.match(/pay(?:s)?\s+with\s+(?:a\s+)?\u20ac(\d+(?:\.\d{2})?)/i);
+                if (paidEur) {
+                    var paidCents = Math.round(parseFloat(paidEur[1]) * 100);
+                    var wordCounts = { two: 2, three: 3, four: 4, five: 5 };
+                    var multiC = rawQ.match(/\b(\d+|two|three|four|five)\s+[a-z\s]{1,22}?(?:at|cost)\s+(\d+)c\s+each/i);
+                    if (multiC) {
+                        var qty = wordCounts[multiC[1].toLowerCase()] || parseInt(multiC[1], 10);
+                        var unitC = parseInt(multiC[2], 10);
+                        var extraEur = rawQ.match(/for\s+\u20ac(\d+\.\d{2})/i);
+                        var extraC = extraEur ? Math.round(parseFloat(extraEur[1]) * 100) : 0;
+                        var totC = qty * unitC + extraC;
+                        if (qty >= 2 && qty <= 5 && totC > 0 && totC < paidCents) {
+                            return { kind: 'money', mode: 'multi', qty: qty, unitC: unitC, extraC: extraC, totalC: totC, paidC: paidCents };
+                        }
+                    }
+                    var multiE = rawQ.match(/\b(\d+|two|three|four)\s+[a-z\s]{1,22}?cost\s+\u20ac(\d+\.\d{2})\s+each/i);
+                    if (multiE) {
+                        var eqty = wordCounts[multiE[1].toLowerCase()] || parseInt(multiE[1], 10);
+                        var eunitC = Math.round(parseFloat(multiE[2]) * 100);
+                        var etotC = eqty * eunitC;
+                        if (eqty >= 2 && eqty <= 4 && etotC > 0 && etotC < paidCents) {
+                            return { kind: 'money', mode: 'multi', qty: eqty, unitC: eunitC, extraC: 0, totalC: etotC, paidC: paidCents };
+                        }
+                    }
+                    var twoCost = rawQ.match(/\u20ac(\d+\.\d{2})[\s\S]*?(?:costs?\s+)?(\d+)c/i);
+                    if (twoCost) {
+                        var c1 = Math.round(parseFloat(twoCost[1]) * 100);
+                        var c2 = parseInt(twoCost[2], 10);
+                        if (c1 + c2 < paidCents) {
+                            return { kind: 'money', mode: 'pair', c1: c1, c2: c2, totalC: c1 + c2, paidC: paidCents };
+                        }
+                    }
+                    var singleE = rawQ.match(/costs?\s+\u20ac(\d+\.\d{2})/i);
+                    var singleC = rawQ.match(/costs?\s+(\d+)c/i);
+                    var sCost = singleE ? Math.round(parseFloat(singleE[1]) * 100) : (singleC ? parseInt(singleC[1], 10) : 0);
+                    if (sCost > 0 && sCost < paidCents) {
+                        return { kind: 'money', mode: 'single', totalC: sCost, paidC: paidCents };
+                    }
+                }
+            }
+            if (cat.indexOf('measurement') !== -1 || /\b1\s*(?:kg|metre|litre)\b/i.test(rawQ)) {
+                var kgM = rawQ.match(/\b(\d+)\s*kg\b[\s\S]*?(\d+)\s*g\b/i);
+                if (kgM && /left|remain/i.test(rawQ)) {
+                    var kgWhole = parseInt(kgM[1], 10) * 1000;
+                    var gUsed = parseInt(kgM[2], 10);
+                    if (gUsed > 0 && gUsed < kgWhole) {
+                        return { kind: 'measure', bigLbl: kgM[1] + ' kg', smallUnit: 'g', whole: kgWhole, used: gUsed, mult: 1, part: gUsed };
+                    }
+                }
+                var mCm = rawQ.match(/\b(\d+)\s*metres?\b[\s\S]*?(?:(\d+)\s*pieces?\s+of\s+)?(\d+)\s*cm\b/i);
+                if (mCm && /left|remain/i.test(rawQ)) {
+                    var mWhole = parseInt(mCm[1], 10) * 100;
+                    var mMult = mCm[2] ? parseInt(mCm[2], 10) : 1;
+                    var mPart = parseInt(mCm[3], 10);
+                    if (mMult * mPart > 0 && mMult * mPart < mWhole) {
+                        return { kind: 'measure', bigLbl: mCm[1] + ' m', smallUnit: 'cm', whole: mWhole, used: mMult * mPart, mult: mMult, part: mPart };
+                    }
+                }
+                var lMl = rawQ.match(/\b(\d+)\s*litres?\b[\s\S]*?(?:(\d+)\s*(?:cups?|glasses?)\s+of\s+)?(\d+)\s*ml\b/i);
+                if (lMl && /left|remain/i.test(rawQ)) {
+                    var lWhole = parseInt(lMl[1], 10) * 1000;
+                    var lMult = lMl[2] ? parseInt(lMl[2], 10) : 1;
+                    var lPart = parseInt(lMl[3], 10);
+                    if (lMult * lPart > 0 && lMult * lPart < lWhole) {
+                        return { kind: 'measure', bigLbl: lMl[1] + ' L', smallUnit: 'ml', whole: lWhole, used: lMult * lPart, mult: lMult, part: lPart };
+                    }
+                }
+            }
+            var addBox = rawQ.match(/(\d+)\s*\+\s*\u2610\s*=\s*(\d+)/);
+            if (addBox) {
+                return { kind: 'balance', mode: 'add', known: parseInt(addBox[1], 10), whole: parseInt(addBox[2], 10) };
+            }
+            var subBox = rawQ.match(/\u2610\s*[\u2212-]\s*(\d+)\s*=\s*(\d+)/);
+            if (subBox) {
+                return { kind: 'balance', mode: 'sub', part1: parseInt(subBox[1], 10), part2: parseInt(subBox[2], 10) };
+            }
+            var mulBox = rawQ.match(/(\d+)\s*\u00d7\s*(\d+)\s*=\s*(\d+)\s*\u00d7\s*\u2610/);
+            if (mulBox) {
+                var leftProd = parseInt(mulBox[1], 10) * parseInt(mulBox[2], 10);
+                var rightFactor = parseInt(mulBox[3], 10);
+                if (rightFactor > 0 && leftProd % rightFactor === 0) {
+                    return { kind: 'balance', mode: 'mul', a: parseInt(mulBox[1], 10), b: parseInt(mulBox[2], 10), c: rightFactor, prod: leftProd };
+                }
+            }
             return null;
         }
 
@@ -7012,6 +7097,18 @@
             renderColumnPad();
         }
 
+        function tapHelperStep(stepNum) {
+            if (!activeColPad) return;
+            activeColPad.helperStep = Math.max(activeColPad.helperStep || 0, stepNum);
+            playBorrowChime();
+            renderColumnPad();
+        }
+
+        function fmtCentsHelper(c) {
+            if (c < 100) return c + 'c';
+            return '\u20ac' + (c / 100).toFixed(2);
+        }
+
         function renderInteractivePadCard(card) {
             var h = activeColPad.helper;
             var stage = activeColPad.stage;
@@ -7092,6 +7189,116 @@
                     tCap = 'We used <b>' + h.hop1 + 'm</b> to reach <b>' + h.mid + '</b>. Now add the last <b>' + h.hop2 + 'm</b> past <b>' + h.mid + '</b>!';
                 }
                 html += '<div class="col-cap">' + tCap + '</div>';
+            } else if (activeColPad.kind === 'money') {
+                var mStep = Math.max(activeColPad.helperStep || 0, stage);
+                var nextEuroC = Math.ceil(h.totalC / 100) * 100;
+                var toNextEuro = nextEuroC - h.totalC;
+                var extraEuros = h.paidC - nextEuroC;
+                html += '<div class="ih-acts">' +
+                    '<button type="button" class="ih-act-btn" onclick="tapHelperStep(1)"' + (mStep >= 1 ? ' disabled' : '') + '>1. Total Cost</button>' +
+                    '<button type="button" class="ih-act-btn" onclick="tapHelperStep(2)"' + (mStep >= 2 ? ' disabled' : '') + '>2. Count Up to ' + fmtCentsHelper(h.paidC) + '</button>' +
+                    '</div>';
+                if (h.mode === 'multi') {
+                    html += '<div class="ih-row">';
+                    for (i = 0; i < h.qty; i++) {
+                        html += '<span class="ih-box' + (mStep >= 1 ? ' is-lit' : '') + '"><span>' + fmtCentsHelper(h.unitC) + '</span><small>Item ' + (i + 1) + '</small></span>';
+                    }
+                    if (h.extraC > 0) {
+                        html += '<span class="ih-box' + (mStep >= 1 ? ' is-lit' : '') + '"><span>' + fmtCentsHelper(h.extraC) + '</span><small>Extra</small></span>';
+                    }
+                    html += '<span class="ih-box is-rem"><span>' + (mStep >= 1 ? fmtCentsHelper(h.totalC) : '?') + '</span><small>Total</small></span>';
+                    html += '</div>';
+                } else if (h.mode === 'pair') {
+                    html += '<div class="ih-row">' +
+                        '<span class="ih-box' + (mStep >= 1 ? ' is-lit' : '') + '"><span>' + fmtCentsHelper(h.c1) + '</span><small>Item 1</small></span>' +
+                        '<span class="ih-box' + (mStep >= 1 ? ' is-lit' : '') + '"><span>' + fmtCentsHelper(h.c2) + '</span><small>Item 2</small></span>' +
+                        '<span class="ih-box is-rem"><span>' + (mStep >= 1 ? fmtCentsHelper(h.totalC) : '?') + '</span><small>Total</small></span>' +
+                        '</div>';
+                } else {
+                    html += '<div class="ih-row">' +
+                        '<span class="ih-box is-lit"><span>' + fmtCentsHelper(h.totalC) + '</span><small>Cost</small></span>' +
+                        '<span class="ih-box is-rem"><span>' + fmtCentsHelper(h.paidC) + '</span><small>Paid</small></span>' +
+                        '</div>';
+                }
+                if (mStep >= 2) {
+                    html += '<div class="ih-hops"><span class="ih-node">' + fmtCentsHelper(h.totalC) + '</span>';
+                    if (toNextEuro > 0 && extraEuros > 0) {
+                        html += '<span class="ih-arc is-lit">+' + toNextEuro + 'c</span>' +
+                            '<span class="ih-node is-mid">' + fmtCentsHelper(nextEuroC) + '</span>' +
+                            '<span class="ih-arc is-lit">+' + fmtCentsHelper(extraEuros) + '</span>';
+                    } else {
+                        html += '<span class="ih-arc is-lit">+ ?</span>';
+                    }
+                    html += '<span class="ih-node">' + fmtCentsHelper(h.paidC) + '</span></div>';
+                }
+                var mCap = mStep === 0
+                    ? 'Tap <b>1. Total Cost</b> to add up everything you bought first!'
+                    : (mStep === 1
+                        ? 'Total cost is <b>' + fmtCentsHelper(h.totalC) + '</b>. Now tap <b>2. Count Up</b> to find change from <b>' + fmtCentsHelper(h.paidC) + '</b>!'
+                        : (toNextEuro > 0 && extraEuros > 0
+                            ? 'Add the jumps: <b>' + toNextEuro + 'c + ' + fmtCentsHelper(extraEuros) + ' = ?</b>'
+                            : 'Count up from <b>' + fmtCentsHelper(h.totalC) + '</b> to <b>' + fmtCentsHelper(h.paidC) + '</b> (<b>' + h.paidC + 'c \u2212 ' + h.totalC + 'c = ?</b>)'));
+                html += '<div class="col-cap">' + mCap + '</div>';
+            } else if (activeColPad.kind === 'measure') {
+                var uStep = Math.max(activeColPad.helperStep || 0, stage);
+                html += '<div class="ih-acts">' +
+                    '<button type="button" class="ih-act-btn" onclick="tapHelperStep(1)"' + (uStep >= 1 ? ' disabled' : '') + '>1. Convert ' + h.bigLbl + '</button>' +
+                    '<button type="button" class="ih-act-btn" onclick="tapHelperStep(2)"' + (uStep >= 2 ? ' disabled' : '') + '>2. Split Used &amp; Left</button>' +
+                    '</div>';
+                html += '<div class="ih-row">' +
+                    '<span class="ih-box' + (uStep >= 1 ? ' is-lit' : '') + '"><span>' + (uStep >= 1 ? (h.whole + ' ' + h.smallUnit) : h.bigLbl) + '</span><small>Whole</small></span>' +
+                    '<span class="ih-box' + (uStep >= 2 ? ' is-lit' : '') + '"><span>' + (uStep >= 2 ? (h.used + ' ' + h.smallUnit) : (h.mult > 1 ? (h.mult + ' \u00d7 ' + h.part) : (h.used + ' ' + h.smallUnit))) + '</span><small>Used</small></span>' +
+                    '<span class="ih-box is-rem"><span>? ' + h.smallUnit + '</span><small>Left</small></span>' +
+                    '</div>';
+                var uCap = uStep === 0
+                    ? 'Tap <b>1. Convert ' + h.bigLbl + '</b> to change into <b>' + h.smallUnit + '</b> first!'
+                    : (uStep === 1
+                        ? '<b>' + h.bigLbl + ' = ' + h.whole + ' ' + h.smallUnit + '</b>! Now tap <b>2. Split Used &amp; Left</b>.'
+                        : (h.mult > 1
+                            ? 'Used <b>' + h.mult + ' \u00d7 ' + h.part + ' = ' + h.used + ' ' + h.smallUnit + '</b>. Now find <b>' + h.whole + ' \u2212 ' + h.used + ' = ?</b>'
+                            : 'Subtract from the whole: <b>' + h.whole + ' ' + h.smallUnit + ' \u2212 ' + h.used + ' ' + h.smallUnit + ' = ?</b>'));
+                html += '<div class="col-cap">' + uCap + '</div>';
+            } else if (activeColPad.kind === 'balance') {
+                var bStep = Math.max(activeColPad.helperStep || 0, stage);
+                html += '<div class="ih-acts">' +
+                    '<button type="button" class="ih-act-btn" onclick="tapHelperStep(1)"' + (bStep >= 1 ? ' disabled' : '') + '>1. Show Bar</button>' +
+                    '<button type="button" class="ih-act-btn" onclick="tapHelperStep(2)"' + (bStep >= 2 ? ' disabled' : '') + '>2. Flip to Solve</button>' +
+                    '</div>';
+                var bCap = '';
+                if (h.mode === 'add') {
+                    html += '<div class="ih-row">' +
+                        '<span class="ih-box' + (bStep >= 1 ? ' is-lit' : '') + '"><span>' + h.whole + '</span><small>Whole</small></span>' +
+                        '<span class="ih-box' + (bStep >= 1 ? ' is-lit' : '') + '"><span>' + h.known + '</span><small>Part 1</small></span>' +
+                        '<span class="ih-box is-rem"><span>\u2610</span><small>Part 2</small></span>' +
+                        '</div>';
+                    bCap = bStep === 0
+                        ? 'Tap <b>1. Show Bar</b> to see the whole and parts!'
+                        : (bStep === 1
+                            ? '<b>' + h.known + '</b> and <b>\u2610</b> make <b>' + h.whole + '</b>. Tap <b>2. Flip to Solve</b>!'
+                            : 'Whole minus known part: <b>' + h.whole + ' \u2212 ' + h.known + ' = ?</b>');
+                } else if (h.mode === 'sub') {
+                    html += '<div class="ih-row">' +
+                        '<span class="ih-box is-rem"><span>\u2610</span><small>Whole</small></span>' +
+                        '<span class="ih-box' + (bStep >= 1 ? ' is-lit' : '') + '"><span>' + h.part1 + '</span><small>Taken</small></span>' +
+                        '<span class="ih-box' + (bStep >= 1 ? ' is-lit' : '') + '"><span>' + h.part2 + '</span><small>Left</small></span>' +
+                        '</div>';
+                    bCap = bStep === 0
+                        ? 'Tap <b>1. Show Bar</b> to see the missing whole!'
+                        : (bStep === 1
+                            ? '<b>\u2610</b> is the biggest number! Put both parts back together.'
+                            : 'Add both parts: <b>' + h.part2 + ' + ' + h.part1 + ' = ?</b>');
+                } else {
+                    html += '<div class="ih-row">' +
+                        '<span class="ih-box' + (bStep >= 1 ? ' is-lit' : '') + '"><span>' + (bStep >= 1 ? h.prod : (h.a + ' \u00d7 ' + h.b)) + '</span><small>Left Side</small></span>' +
+                        '<span class="ih-box is-rem"><span>' + h.c + ' \u00d7 \u2610</span><small>Right Side</small></span>' +
+                        '</div>';
+                    bCap = bStep === 0
+                        ? 'Tap <b>1. Show Bar</b> to solve the left side first!'
+                        : (bStep === 1
+                            ? 'Both sides equal <b>' + h.prod + '</b>! Now tap <b>2. Flip to Solve</b>.'
+                            : 'Divide to find the box: <b>' + h.prod + ' \u00f7 ' + h.c + ' = ?</b>');
+                }
+                html += '<div class="col-cap">' + bCap + '</div>';
             }
             card.innerHTML = html;
         }
@@ -7116,7 +7323,10 @@
                 var btnLabels = {
                     frac: ['\uD83C\uDF70 Split It', '\uD83C\uDF70 Hide Split'],
                     divrem: ['\uD83D\uDCE6 Share It', '\uD83D\uDCE6 Hide Share'],
-                    timejump: ['\u23F1\uFE0F Jump Clock', '\u23F1\uFE0F Hide Clock']
+                    timejump: ['\u23F1\uFE0F Jump Clock', '\u23F1\uFE0F Hide Clock'],
+                    money: ['\uD83D\uDCB6 Count Change', '\uD83D\uDCB6 Hide Change'],
+                    measure: ['\u2696\uFE0F Unit Bar', '\u2696\uFE0F Hide Units'],
+                    balance: ['\uD83E\uDDE9 Part-Whole', '\uD83E\uDDE9 Hide Bar']
                 };
                 var pair = btnLabels[activeColPad.kind] || ['\uD83D\uDCDD Helper', '\uD83D\uDCDD Hide'];
                 var hMax = activeColPad.kind === 'divrem' ? 1 : 2;
@@ -7356,6 +7566,7 @@
                     fracPicked: {},
                     divRounds: 0,
                     timeHops: 0,
+                    helperStep: 0,
                     note: ''
                 };
                 renderColumnPad();
@@ -7613,7 +7824,63 @@
             { id:'t186', t:1, s:'num', cat:'Fractions', q:'What is 1/2 of 8?', opts:['2','4','6','16'], ans:'4', hint:'Split 8 into 2 equal groups (8 ÷ 2).' },
             { id:'t187', t:1, s:'num', cat:'Fractions', q:'What is 1/4 of 16?', opts:['2','4','8','12'], ans:'4', trap:'8', trapMsg:'8 is 1/2 of 16 — split 16 into 4 equal groups for 1/4!', hint:'Divide 16 by 4.' },
             { id:'t188', t:2, s:'num', cat:'Fractions', q:'What is 1/8 of 24?', opts:['3','4','6','8'], ans:'3', trap:'8', trapMsg:'Split 24 into 8 equal groups (24 ÷ 8 = 3)!', cue:'<code>24 ÷ 8 = ___</code>', hint:'Think: 8 × ? = 24.' },
-            { id:'t189', t:3, s:'num', cat:'Fractions', q:'What is 3/8 of 24?', opts:['3','6','9','12'], ans:'9', trap:'3', trapMsg:'3 is 1/8 of 24! Multiply by 3 to find 3/8.', cue:'Step 1:  <code>24 ÷ 8 = ___</code>   →   Step 2:  <code>___ × 3</code>', hint:'Find 1/8 of 24 (= 3), then multiply by 3.' }
+            { id:'t189', t:3, s:'num', cat:'Fractions', q:'What is 3/8 of 24?', opts:['3','6','9','12'], ans:'9', trap:'3', trapMsg:'3 is 1/8 of 24! Multiply by 3 to find 3/8.', cue:'Step 1:  <code>24 ÷ 8 = ___</code>   →   Step 2:  <code>___ × 3</code>', hint:'Find 1/8 of 24 (= 3), then multiply by 3.' },
+
+            { id:'t190', t:2, s:'meas', cat:'Money', q:'Mia buys 3 stickers at 35c each. She pays with €2.00. How much change does she get?', opts:['€1.05','95c','85c','€1.15'], ans:'95c', trap:'€1.05', trapMsg:'€1.05 is the total cost — subtract €1.05 from €2.00 to find the change!', cue:'Step 1:  <code>3 × 35c = €1.05</code>   →   Step 2:  <code>€2.00 − €1.05</code>', hint:'3 × 35c = €1.05. Count up 95c from €1.05 to €2.00.' },
+            { id:'t191', t:3, s:'meas', cat:'Money', q:'Leo buys 4 buns at 45c each and pays with €5.00. How much change does he get?', opts:['€1.80','€3.20','€3.40','€2.20'], ans:'€3.20', trap:'€1.80', trapMsg:'€1.80 is the cost of the 4 buns! Subtract €1.80 from €5.00.', cue:'Step 1:  <code>4 × 45c = €1.80</code>   →   Step 2:  <code>€5.00 − €1.80</code>', hint:'4 × 45c = 180c (€1.80). From €1.80 to €2.00 is 20c, plus €3.00 = €3.20.' },
+            { id:'t192', t:2, s:'meas', cat:'Money', q:'Ava buys 2 juice boxes at 65c each. She pays with €2.00. How much change?', opts:['€1.30','60c','70c','80c'], ans:'70c', trap:'€1.30', trapMsg:'€1.30 is the total cost — now count up from €1.30 to €2.00!', cue:'Step 1:  <code>2 × 65c = €1.30</code>   →   Step 2:  <code>€2.00 − €1.30</code>', hint:'65c + 65c = €1.30. Count up 70c to reach €2.00.' },
+            { id:'t193', t:3, s:'meas', cat:'Money', q:'A book costs €4.35 and a bookmark costs 45c. You pay with €5.00. How much change?', opts:['20c','30c','€4.80','25c'], ans:'20c', trap:'€4.80', trapMsg:'€4.80 is the total cost — subtract it from €5.00!', cue:'Step 1:  <code>€4.35 + 45c = €4.80</code>   →   Step 2:  <code>€5.00 − €4.80</code>', hint:'€4.35 + 45c = €4.80. That leaves 20c change from €5.00.' },
+            { id:'t194', t:2, s:'meas', cat:'Money', q:'Noah buys 3 pencils at 55c each and pays with €2.00. How much change does he get?', opts:['€1.65','45c','35c','25c'], ans:'35c', trap:'€1.65', trapMsg:'€1.65 is the cost of 3 pencils! Now subtract from €2.00.', cue:'Step 1:  <code>3 × 55c = €1.65</code>   →   Step 2:  <code>€2.00 − €1.65</code>', hint:'3 × 55c = 165c (€1.65). Count up 35c to reach €2.00.' },
+            { id:'t195', t:3, s:'meas', cat:'Money', q:'Two cinema snacks cost €2.40 each. Dad pays with €10.00. How much change?', opts:['€4.80','€5.20','€5.40','€6.20'], ans:'€5.20', trap:'€4.80', trapMsg:'€4.80 is the total cost — count up from €4.80 to €10.00!', cue:'Step 1:  <code>2 × €2.40 = €4.80</code>   →   Step 2:  <code>€10.00 − €4.80</code>', hint:'€2.40 + €2.40 = €4.80. Add 20c to €5.00, then + €5.00 = €5.20.' },
+            { id:'t196', t:2, s:'meas', cat:'Money', q:'How many 50c coins make €4.50?', opts:['7','8','9','10'], ans:'9', cue:'Rough sheet:  <code>2 coins = €1</code>  →  <code>€4 = 8 coins</code>  +  <code>1 more</code>', hint:'Two 50c coins make €1, so €4 takes 8 coins, plus 1 more for 50c.' },
+
+            { id:'t197', t:2, s:'meas', cat:'Measurement', q:'A bag holds 1 kg of sugar. Dad uses 450 g. How much sugar is left?', opts:['450 g','550 g','650 g','500 g'], ans:'550 g', cue:'Step 1:  <code>1 kg = 1000 g</code>   →   Step 2:  <code>1000 g − 450 g</code>', hint:'1 kg = 1,000 g. 1,000 − 400 = 600, then − 50 = 550 g.' },
+            { id:'t198', t:3, s:'meas', cat:'Measurement', q:'A bag holds 1 kg of oats. You use 275 g. How much oats is left?', opts:['725 g','775 g','825 g','625 g'], ans:'725 g', cue:'Step 1:  <code>1 kg = 1000 g</code>   →   Step 2:  <code>1000 g − 275 g</code>', hint:'Count up from 275 g: +25 g reaches 300 g, then +700 g reaches 1,000 g.' },
+            { id:'t199', t:2, s:'meas', cat:'Measurement', q:'A string is 1 metre long. Sam cuts off 44 cm. How much string is left?', opts:['56 cm','66 cm','54 cm','64 cm'], ans:'56 cm', cue:'Step 1:  <code>1 m = 100 cm</code>   →   Step 2:  <code>100 cm − 44 cm</code>', hint:'1 m = 100 cm. 100 − 40 = 60, then 60 − 4 = 56 cm.' },
+            { id:'t200', t:3, s:'meas', cat:'Measurement', q:'A jug holds 1 litre of juice. You pour out 4 cups of 150 ml each. How much juice is left?', opts:['600 ml','400 ml','350 ml','450 ml'], ans:'400 ml', trap:'600 ml', trapMsg:'600 ml is the juice poured out! Subtract 600 ml from 1,000 ml.', cue:'Step 1:  <code>4 × 150 ml = 600 ml</code>   →   Step 2:  <code>1000 ml − 600 ml</code>', hint:'4 × 150 ml = 600 ml. 1,000 ml − 600 ml = 400 ml.' },
+            { id:'t201', t:2, s:'meas', cat:'Measurement', q:'How many grams are in 3/4 kg?', opts:['250 g','500 g','750 g','800 g'], ans:'750 g', cue:'Rough sheet:  <code>1/4 kg = 250 g</code>   →   <code>3 × 250 g</code>', hint:'1/4 kg is 250 g, so 3/4 kg is 250 + 250 + 250 = 750 g.' },
+            { id:'t202', t:2, s:'meas', cat:'Measurement', q:'Each small square is 1 square unit. What is the AREA of this shaded L-shape?', opts:['10 sq units','11 sq units','12 sq units','14 sq units'], ans:'12 sq units', diagram:{ type:'area', rows:4, cols:4, skip:[[0,2],[0,3],[1,2],[1,3]] }, hint:'Count the shaded squares row by row: 2 + 2 + 4 + 4 = 12.' },
+            { id:'t203', t:3, s:'meas', cat:'Measurement', q:'What is the PERIMETER of a rectangle 9 cm long and 5 cm wide?', opts:['14 cm','24 cm','28 cm','45 cm'], ans:'28 cm', trap:'14 cm', trapMsg:'14 cm is only 2 sides (9 + 5)! Add all 4 sides around the outside.', diagram:{ type:'perim', w:9, h:5 }, cue:'Rough sheet:  <code>9 + 5 + 9 + 5 = ___</code>', hint:'Add all four sides: 9 + 5 = 14, then double 14 = 28 cm.' },
+
+            { id:'t204', t:3, s:'data', cat:'Data', q:'How many MORE points did Blue score than Yellow?', opts:['3','12','15','20'], ans:'15', trap:'3', trapMsg:'Check the Key! 3 stars × 5 points each = 15 (not 3).', diagram:{ type:'picto', title:'Team Points', key:'★ = 5 points', icon:'★', rows:[['Blue',6],['Red',4],['Green',5],['Yellow',3]] }, cue:'Step 1:  <code>Blue = 6 × 5</code>   |   <code>Yellow = 3 × 5</code>', hint:'Blue has 3 more stars than Yellow, and each star is worth 5 points.' },
+            { id:'t205', t:2, s:'data', cat:'Data', q:'How many cookies were baked on Tuesday and Wednesday ALTOGETHER?', opts:['9','24','32','36'], ans:'36', trap:'9', trapMsg:'Check the Key! Each 🍪 stands for 4 cookies (9 × 4 = 36).', diagram:{ type:'picto', title:'Bakery Cookies', key:'🍪 = 4 cookies', icon:'🍪', rows:[['Mon',4],['Tue',6],['Wed',3],['Thu',5]] }, cue:'Rough sheet:  <code>(6 + 3) × 4 = ___</code>', hint:'Tuesday (6) + Wednesday (3) = 9 icons. Multiply 9 × 4 = 36.' },
+            { id:'t206', t:2, s:'data', cat:'Data', q:'How many MORE goals did Tigers score than Bears?', opts:['8','10','12','22'], ans:'10', diagram:{ type:'bar', title:'Goals in Cup', max:18, step:3, bars:[['Lions',14,'#f59e0b'],['Eagles',10,'#3b82f6'],['Tigers',16,'#ef4444'],['Bears',6,'#10b981']] }, hint:'Read Tigers (16) and Bears (6), then subtract 16 − 6.' },
+            { id:'t207', t:3, s:'data', cat:'Data', q:'How many minutes were read IN TOTAL across all 4 days?', opts:['60 mins','65 mins','70 mins','75 mins'], ans:'70 mins', diagram:{ type:'bar', title:'Minutes Reading', max:30, step:5, bars:[['Mon',15,'#3b82f6'],['Tue',25,'#4f46e5'],['Wed',20,'#10b981'],['Thu',10,'#f59e0b']] }, cue:'Rough sheet:  <code>15 + 25 + 20 + 10</code>', hint:'Add 15 + 25 = 40, then + 20 = 60, then + 10 = 70.' },
+            { id:'t208', t:3, s:'data', cat:'Data', q:'The toy shop sold 40 toys in total. How many Cars are missing from the table?', opts:['33','6','7','8'], ans:'7', trap:'33', trapMsg:'33 is Lego + Puzzles + Dolls! Subtract 33 from 40.', diagram:{ type:'table', title:'Toy Shop Sales (Total = 40)', cols:['Toy','Sold'], rows:[['Lego','13'],['Puzzles','9'],['Dolls','11'],['Cars','?']] }, cue:'Step 1:  <code>13 + 9 + 11 = ___</code>   →   Step 2:  <code>40 − ___</code>', hint:'13 + 9 + 11 = 33. Subtract 33 from 40 to get 7.' },
+            { id:'t209', t:2, s:'data', cat:'Data', q:'Look at the pets table. How many pets are in the class IN TOTAL?', opts:['26','28','30','32'], ans:'30', diagram:{ type:'table', title:'Class Pets', cols:['Pet','Count'], rows:[['Dogs','11'],['Cats','8'],['Hamsters','5'],['Fish','6']] }, cue:'Rough sheet:  <code>11 + 8 + 5 + 6</code>', hint:'11 + 8 = 19, + 5 = 24, + 6 = 30.' },
+            { id:'t210', t:2, s:'data', cat:'Data', q:'Which month had HALF as many rainy days as January?', opts:['February','March','April','None'], ans:'March', diagram:{ type:'bar', title:'Rainy Days', max:20, step:4, bars:[['Jan',16,'#3b82f6'],['Feb',12,'#64748b'],['Mar',8,'#10b981'],['Apr',4,'#f59e0b']] }, hint:'January has 16 rainy days. Half of 16 is 8, which is March.' },
+
+            { id:'t211', t:2, s:'data', cat:'Chance', q:'A box has 7 blue pencils and 1 yellow pencil. Picking a BLUE pencil without looking is...', opts:['Certain','Likely','Unlikely','Impossible'], ans:'Likely', hint:'7 out of 8 pencils are blue, so blue is likely (not certain).' },
+            { id:'t212', t:1, s:'data', cat:'Chance', q:'A bag holds 5 red balls and 5 green balls. Picking a RED ball is...', opts:['Certain','Likely','Even chance','Unlikely'], ans:'Even chance', hint:'Equal numbers (5 and 5) means a 50-50 even chance.' },
+            { id:'t213', t:1, s:'data', cat:'Chance', q:'You roll a normal 1 to 6 dice. Rolling the number 8 is...', opts:['Certain','Likely','Unlikely','Impossible'], ans:'Impossible', hint:'A normal dice only has numbers 1 through 6, never 8.' },
+            { id:'t214', t:2, s:'data', cat:'Chance', q:'Look at the spinner. Landing on BLUE is...', opts:['Certain','Likely','Unlikely','Impossible'], ans:'Likely', diagram:{ type:'spinner' }, hint:'3 out of 4 sections are blue, so blue is likely.' },
+            { id:'t215', t:1, s:'data', cat:'Chance', q:'Every sweet in a jar is strawberry flavoured. Picking a strawberry sweet is...', opts:['Certain','Likely','Even chance','Impossible'], ans:'Certain', hint:'If every single sweet is strawberry, you are certain to pick one.' },
+            { id:'t216', t:2, s:'data', cat:'Chance', q:'You roll a normal 1 to 6 dice. Rolling an EVEN number (2, 4, or 6) is...', opts:['Certain','Likely','Even chance','Unlikely'], ans:'Even chance', hint:'3 faces are even (2, 4, 6) and 3 are odd (1, 3, 5) — half and half!' },
+
+            { id:'t217', t:2, s:'meas', cat:'Time', q:'A train leaves at the time shown on this clock. The journey takes 30 minutes. What time does it arrive?', opts:['5:05','5:15','5:25','4:15'], ans:'5:15', diagram:{ type:'clock', h:4, m:45 }, cue:'Hop:  <code>4:45 → 5:00 (+15m)</code>  →  <code>+ 15m</code>', hint:'Add 15 mins to reach 5:00, then add the remaining 15 mins.' },
+            { id:'t218', t:2, s:'meas', cat:'Time', q:'How many minutes is it from the time on this clock until 3:20?', opts:['20 mins','30 mins','40 mins','50 mins'], ans:'40 mins', diagram:{ type:'clock', h:2, m:40 }, cue:'Hop:  <code>2:40 → 3:00 (20m)</code>  +  <code>20m</code>', hint:'20 minutes to reach 3:00, plus 20 minutes after 3:00.' },
+            { id:'t219', t:2, s:'meas', cat:'Time', q:'A film starts at 6:35 and ends at 7:20. How long is the film?', opts:['35 mins','45 mins','50 mins','55 mins'], ans:'45 mins', cue:'Hop:  <code>6:35 → 7:00 (25m)</code>  +  <code>20m</code>', hint:'25 minutes from 6:35 to 7:00, plus 20 minutes = 45 mins.' },
+            { id:'t220', t:3, s:'meas', cat:'Time', q:'Swimming ends at 5:10. It lasted 35 minutes. What time did swimming start?', opts:['4:25','4:35','4:45','5:45'], ans:'4:35', trap:'5:45', trapMsg:'Swimming ENDED at 5:10, so count BACKWARDS 35 minutes!', cue:'Count back:  <code>5:10 − 10m = 5:00</code>  →  <code>− 25m</code>', hint:'Go back 10 mins to 5:00, then go back 25 more mins to 4:35.' },
+            { id:'t221', t:1, s:'meas', cat:'Time', q:'Look at the calendar for June. What date is 1 week after June 12th?', opts:['June 17th','June 18th','June 19th','June 20th'], ans:'June 19th', diagram:{ type:'cal', title:'June', start:1, days:30, hi:12 }, hint:'1 week = 7 days. Add 12 + 7 = 19.' },
+            { id:'t222', t:1, s:'meas', cat:'Time', q:'What time is shown on this clock?', opts:['9:04','9:20','4:45','10:20'], ans:'9:20', diagram:{ type:'clock', h:9, m:20 }, hint:'Hour hand is past 9; minute hand on 4 means 4 × 5 = 20 minutes.' },
+
+            { id:'t223', t:3, s:'num', cat:'Patterns', q:'Find the missing number: 36 + ☐ = 95', opts:['59','61','69','131'], ans:'59', trap:'131', trapMsg:'95 is the whole! Subtract 36 from 95 instead of adding.', cue:'Flip it:  <code>95 − 36 = ___</code>', hint:'Subtract 95 − 30 = 65, then 65 − 6 = 59.' },
+            { id:'t224', t:3, s:'num', cat:'Patterns', q:'Find the missing number: ☐ − 29 = 57', opts:['28','76','86','88'], ans:'86', trap:'28', trapMsg:'The missing number is the biggest whole — add 57 + 29!', cue:'Flip it:  <code>57 + 29 = ___</code>', hint:'Add 57 + 30 = 87, then take away 1 = 86.' },
+            { id:'t225', t:3, s:'num', cat:'Patterns', q:'What number goes in the box? 8 × 3 = 4 × ☐', opts:['4','6','8','12'], ans:'6', cue:'Step 1:  <code>8 × 3 = 24</code>   →   Step 2:  <code>24 ÷ 4</code>', hint:'8 × 3 = 24. What times 4 makes 24?' },
+            { id:'t226', t:2, s:'num', cat:'Patterns', q:'What comes next in this pattern? 12, 19, 26, 33, ☐', opts:['39','40','41','42'], ans:'40', hint:'Each jump adds +7. Add 33 + 7 = 40.' },
+            { id:'t227', t:2, s:'num', cat:'Patterns', q:'What comes next in this pattern? 84, 76, 68, 60, ☐', opts:['50','52','54','56'], ans:'52', hint:'Each step goes down by 8. Subtract 60 − 8 = 52.' },
+
+            { id:'t228', t:3, s:'num', cat:'Subtraction', q:'What is 502 − 247?', opts:['255','265','345','355'], ans:'255', trap:'345', trapMsg:'Rename across the zero carefully in 502 − 247!', cue:'Write H | T | U:  <code>502 − 247</code>', hint:'Count up from 247: +3 to 250, +250 to 500, +2 to 502 → 255.' },
+            { id:'t229', t:3, s:'num', cat:'Subtraction', q:'A theatre has 420 seats. 165 people sit down. How many seats are empty?', opts:['255','265','345','355'], ans:'255', trap:'265', trapMsg:'Remember 2 tens became 1 ten when renaming for 10 − 5!', cue:'Write H | T | U:  <code>420 − 165</code>', hint:'420 − 160 = 260, then 260 − 5 = 255.' },
+            { id:'t230', t:3, s:'num', cat:'Subtraction', q:'What is 713 − 368?', opts:['345','355','445','455'], ans:'345', trap:'455', trapMsg:'Rename both units and tens carefully!', cue:'Write H | T | U:  <code>713 − 368</code>', hint:'368 + 32 = 400, then + 313 reaches 713. Add 32 + 313 = 345.' },
+            { id:'t231', t:3, s:'num', cat:'Subtraction', q:'Maya collects 304 shells and gives 159 to her cousin. How many shells does she have left?', opts:['145','155','245','255'], ans:'145', trap:'255', trapMsg:'Rename 3 hundreds across the zero before subtracting 9!', cue:'Write H | T | U:  <code>304 − 159</code>', hint:'159 + 41 = 200, then + 104 reaches 304. Add 41 + 104 = 145.' },
+            { id:'t232', t:3, s:'num', cat:'Subtraction', q:'What is 640 − 285?', opts:['355','365','445','455'], ans:'355', trap:'445', trapMsg:'Borrow 1 ten for 10 − 5, then borrow 1 hundred for 13 − 8!', cue:'Write H | T | U:  <code>640 − 285</code>', hint:'640 − 280 = 360, then 360 − 5 = 355.' },
+
+            { id:'t233', t:1, s:'data', cat:'Shapes', q:'How many sides does an OCTAGON have?', opts:['6','7','8','10'], ans:'8', hint:'Think of an octopus — "oct" means 8!' },
+            { id:'t234', t:2, s:'data', cat:'Shapes', q:'How many lines of symmetry does a SQUARE have?', opts:['1','2','4','8'], ans:'4', hint:'Vertical, horizontal, and both diagonals = 4 lines of symmetry.' },
+            { id:'t235', t:2, s:'data', cat:'Shapes', q:'How many VERTICES (corners) does a cube have?', opts:['6','8','10','12'], ans:'8', diagram:{ type:'shape', kind:'cube' }, hint:'4 corners on the top face + 4 corners on the bottom face = 8.' },
+            { id:'t236', t:2, s:'data', cat:'Shapes', q:'How many curved surfaces does a CYLINDER have?', opts:['0','1','2','3'], ans:'1', diagram:{ type:'shape', kind:'cyl' }, hint:'One smooth curved side wraps around between the 2 flat circular ends.' },
+            { id:'t237', t:2, s:'data', cat:'Shapes', q:'A 3D shape with 2 triangular ends and 3 rectangular faces is called a...', opts:['Cube','Pyramid','Triangular prism','Cylinder'], ans:'Triangular prism', diagram:{ type:'shape', kind:'prism' }, hint:'Think of a tent or a Toblerone box — a triangular prism!' }
         ];
 
         function readSavedPlayMode() {

@@ -3291,7 +3291,7 @@
             <button id="loginBtn" class="login-btn" onclick="appLogin()">LOGIN & PLAY</button>
             <button class="guest-btn" onclick="playAsGuest()">PLAY AS GUEST</button>
             <p class="account-note">Playing as guest keeps progress on this device only. Log in with the same email on every phone and tablet to share friends, coins, and streak.</p>
-            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-11-26b</p>
+            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-11-28a</p>
             <button type="button" class="guest-btn collection-menu-btn" onclick="openCollection()">CHARACTER COLLECTION</button>
 
             <div id="login-status" role="status" aria-live="polite"></div>
@@ -4326,7 +4326,7 @@
         var serverSeen = false;
         var extraCloudDocs = [];
         var cloudStatusText = '';
-        var APP_BUILD = '2026-11-26b';
+        var APP_BUILD = '2026-11-28a';
         var latestKnownBuild = '';
         var playMode = 'classic';
         var pendingTestChoice = null;
@@ -8485,31 +8485,60 @@
             function isEligibleCat(cat, minGap) {
                 return catAllowedInRound(cat) && catOffCooldown(cat, minGap);
             }
+            function isUnseenQuestion(item) {
+                var xs = m.byQ[normTestQKey(item.q)];
+                return !xs || xs.seen === 0;
+            }
+            function isSunsetQuestion(item) {
+                var xs = m.byQ[normTestQKey(item.q)];
+                return !!(xs && xs.seen > 0 && ((xs.firstWins > 0 && xs.misses === 0) || (xs.streak || 0) >= 2));
+            }
+            function pickUnseenWeighted(pool) {
+                if (!pool || !pool.length) return null;
+                var catCounts = {};
+                var maxC = 0;
+                for (var ui = 0; ui < pool.length; ui++) {
+                    var uc = pool[ui].cat;
+                    catCounts[uc] = (catCounts[uc] || 0) + 1;
+                    if (catCounts[uc] > maxC) maxC = catCounts[uc];
+                }
+                var heavy = pool.filter(function (x) { return catCounts[x.cat] >= Math.max(1, maxC - 2); });
+                return pickFromList(heavy.length && Math.random() < 0.7 ? heavy : pool);
+            }
             var chosen = null;
             var isRetryPick = false;
 
             if (testLastWasTough) {
                 var quickUnseen = TEST_BANK.filter(function (x) {
-                    var xs = m.byQ[normTestQKey(x.q)];
-                    return x.s === wantStrand && isEligibleCat(x.cat, 4) && (!xs || xs.seen === 0) && ((QUICK_WIN_CATS[x.cat] && (x.t || 1) <= 2) || (x.t || 1) === 1);
+                    return x.s === wantStrand && isEligibleCat(x.cat, 4) && isUnseenQuestion(x) && ((QUICK_WIN_CATS[x.cat] && (x.t || 1) <= 2) || (x.t || 1) === 1);
                 });
-                var quickPool = quickUnseen.length ? quickUnseen : TEST_BANK.filter(function (x) {
-                    return x.s === wantStrand && isEligibleCat(x.cat, 4) && recentTestIds.indexOf(x.id) === -1 && ((QUICK_WIN_CATS[x.cat] && (x.t || 1) <= 2) || (x.t || 1) <= 2);
-                });
-                if (!quickPool.length) {
-                    quickPool = TEST_BANK.filter(function (x) {
-                        return x.s === wantStrand && isEligibleCat(x.cat, 4) && (x.t || 1) <= 2;
+                if (!quickUnseen.length) {
+                    quickUnseen = TEST_BANK.filter(function (x) {
+                        return isEligibleCat(x.cat, 4) && isUnseenQuestion(x) && ((QUICK_WIN_CATS[x.cat] && (x.t || 1) <= 2) || (x.t || 1) === 1);
                     });
                 }
-                chosen = pickFromList(quickPool);
+                if (quickUnseen.length) {
+                    chosen = pickUnseenWeighted(quickUnseen);
+                } else {
+                    var quickNonSunset = TEST_BANK.filter(function (x) {
+                        return x.s === wantStrand && isEligibleCat(x.cat, 4) && !isSunsetQuestion(x) && recentTestIds.indexOf(x.id) === -1 && ((QUICK_WIN_CATS[x.cat] && (x.t || 1) <= 2) || (x.t || 1) <= 2);
+                    });
+                    if (quickNonSunset.length) {
+                        chosen = pickFromList(quickNonSunset);
+                    } else if (!TEST_BANK.some(isUnseenQuestion)) {
+                        var quickVarCats = allCats.filter(function (c) { return catStrandMap[c] === wantStrand && isEligibleCat(c, 4) && QUICK_WIN_CATS[c]; });
+                        if (quickVarCats.length) chosen = makeHillClimbVariant(pickFromList(quickVarCats), 1);
+                    }
+                }
             }
 
             if (!chosen && !testLastWasTough && (m.step - lastRetryStep) >= 3) {
                 var dueList = TEST_BANK.filter(function (item) {
                     if (recentShort.indexOf(item.id) !== -1) return false;
                     if (!isEligibleCat(item.cat, 4)) return false;
+                    if (isSunsetQuestion(item)) return false;
                     var st = m.byQ[normTestQKey(item.q)];
-                    return st && st.seen > 0 && (st.misses > 0 || st.firstWins === 0) && (st.streak || 0) < 2 && (st.dueAt || 0) <= m.step;
+                    return st && st.seen > 0 && (st.misses > 0 || st.firstWins === 0) && (st.dueAt || 0) <= m.step;
                 });
                 if (dueList.length) {
                     dueList.sort(function (a, b) {
@@ -8532,8 +8561,7 @@
                         var dueQState = m.byQ[normTestQKey(dueItem.q)];
                         if ((dueItem.t || 2) > dueCatState.tier) {
                             var bridge = TEST_BANK.filter(function (x) {
-                                var xs = m.byQ[normTestQKey(x.q)];
-                                return x.cat === dueItem.cat && (x.t || 1) <= dueCatState.tier && (!xs || xs.seen === 0);
+                                return x.cat === dueItem.cat && (x.t || 1) <= dueCatState.tier && isUnseenQuestion(x);
                             });
                             chosen = pickFromList(bridge) || makeHillClimbVariant(dueItem.cat, dueCatState.tier);
                         }
@@ -8559,8 +8587,8 @@
                 if (untriedCats.length) {
                     var strandUntried = untriedCats.filter(function (c) { return catStrandMap[c] === wantStrand; });
                     var pickCat = pickFromList(strandUntried) || pickFromList(untriedCats);
-                    var diagPool = TEST_BANK.filter(function (x) { return x.cat === pickCat && (x.t || 1) === 1; });
-                    if (!diagPool.length) diagPool = TEST_BANK.filter(function (x) { return x.cat === pickCat; });
+                    var diagPool = TEST_BANK.filter(function (x) { return x.cat === pickCat && isUnseenQuestion(x) && (x.t || 1) === 1; });
+                    if (!diagPool.length) diagPool = TEST_BANK.filter(function (x) { return x.cat === pickCat && isUnseenQuestion(x); });
                     chosen = pickFromList(diagPool);
                 }
             }
@@ -8570,33 +8598,25 @@
                     var st = m.byCat[c];
                     return st && st.seen > 0 && ((st.firstWins / st.seen) < 0.8 || (st.tier || 1) < 3) && isEligibleCat(c, 4) && catStrandMap[c] === wantStrand;
                 });
-                if (weakCats.length && Math.random() < 0.55) {
-                    weakCats.sort(function (a, b) {
+                var weakWithUnseen = weakCats.filter(function (c) {
+                    return TEST_BANK.some(function (x) { return x.cat === c && isUnseenQuestion(x) && recentTestIds.indexOf(x.id) === -1; });
+                });
+                if (weakWithUnseen.length && Math.random() < 0.6) {
+                    weakWithUnseen.sort(function (a, b) {
                         var sa = m.byCat[a], sb = m.byCat[b];
                         var ra = sa.firstWins / Math.max(1, sa.seen);
                         var rb = sb.firstWins / Math.max(1, sb.seen);
                         return (ra - rb) || ((sa.tier || 1) - (sb.tier || 1));
                     });
-                    var targetCat = pickFromList(weakCats.slice(0, 3));
+                    var targetCat = pickFromList(weakWithUnseen.slice(0, 3));
                     var targetTier = getCatMastery(m, targetCat).tier || 1;
                     var unseenTier = TEST_BANK.filter(function (x) {
-                        var xs = m.byQ[normTestQKey(x.q)];
-                        return x.cat === targetCat && (x.t || 1) === targetTier && (!xs || xs.seen === 0) && recentTestIds.indexOf(x.id) === -1;
+                        return x.cat === targetCat && (x.t || 1) === targetTier && isUnseenQuestion(x) && recentTestIds.indexOf(x.id) === -1;
                     });
                     var unseenAny = unseenTier.length ? unseenTier : TEST_BANK.filter(function (x) {
-                        var xs = m.byQ[normTestQKey(x.q)];
-                        return x.cat === targetCat && (!xs || xs.seen === 0) && recentTestIds.indexOf(x.id) === -1;
+                        return x.cat === targetCat && isUnseenQuestion(x) && recentTestIds.indexOf(x.id) === -1;
                     });
                     chosen = pickFromList(unseenAny);
-                    if (!chosen) {
-                        chosen = makeHillClimbVariant(targetCat, targetTier);
-                    }
-                    if (!chosen) {
-                        var retryCatPool = TEST_BANK.filter(function (x) {
-                            return x.cat === targetCat && recentShort.indexOf(x.id) === -1;
-                        });
-                        chosen = pickFromList(retryCatPool);
-                    }
                 }
             }
 
@@ -8604,59 +8624,44 @@
                 var qTopic = '';
                 try { qTopic = openQuestTopic(); } catch (e) { qTopic = ''; }
                 if (qTopic && catStrandMap[qTopic] === wantStrand && isEligibleCat(qTopic, 4)) {
-                    var qTier = getCatMastery(m, qTopic).tier || 1;
                     var qUnseen = TEST_BANK.filter(function (x) {
-                        var xs = m.byQ[normTestQKey(x.q)];
-                        return x.cat === qTopic && (!xs || xs.seen === 0) && recentTestIds.indexOf(x.id) === -1;
+                        return x.cat === qTopic && isUnseenQuestion(x) && recentTestIds.indexOf(x.id) === -1;
                     });
-                    chosen = pickFromList(qUnseen) || makeHillClimbVariant(qTopic, qTier);
-                }
-            }
-
-            if (!chosen) {
-                var strandCats = allCats.filter(function (c) {
-                    return catStrandMap[c] === wantStrand && isEligibleCat(c, 4);
-                });
-                var seasonedCats = strandCats.filter(function (c) {
-                    return m.byCat[c] && m.byCat[c].seen >= 3;
-                });
-                if (seasonedCats.length && Math.random() < 0.35) {
-                    var varCat = pickFromList(seasonedCats);
-                    chosen = makeHillClimbVariant(varCat, getCatMastery(m, varCat).tier || 2);
+                    if (qUnseen.length) chosen = pickFromList(qUnseen);
                 }
             }
 
             if (!chosen) {
                 var unseenStrand = TEST_BANK.filter(function (x) {
-                    var xs = m.byQ[normTestQKey(x.q)];
                     var ct = getCatMastery(m, x.cat).tier || 1;
-                    return x.s === wantStrand && (!xs || xs.seen === 0) && (x.t || 1) <= ct + 1 && isEligibleCat(x.cat, 4);
+                    return x.s === wantStrand && isUnseenQuestion(x) && (x.t || 1) <= ct + 1 && isEligibleCat(x.cat, 4);
                 });
                 if (!unseenStrand.length) {
                     unseenStrand = TEST_BANK.filter(function (x) {
-                        var xs = m.byQ[normTestQKey(x.q)];
-                        return x.s === wantStrand && (!xs || xs.seen === 0) && isEligibleCat(x.cat, 4);
+                        return x.s === wantStrand && isUnseenQuestion(x) && isEligibleCat(x.cat, 4);
                     });
                 }
                 if (!unseenStrand.length) {
                     unseenStrand = TEST_BANK.filter(function (x) {
-                        var xs = m.byQ[normTestQKey(x.q)];
-                        return x.s === wantStrand && (!xs || xs.seen === 0) && isEligibleCat(x.cat, 3);
+                        return x.s === wantStrand && isUnseenQuestion(x) && isEligibleCat(x.cat, 3);
                     });
                 }
                 if (!unseenStrand.length) {
                     unseenStrand = TEST_BANK.filter(function (x) {
-                        var xs = m.byQ[normTestQKey(x.q)];
-                        return (!xs || xs.seen === 0) && isEligibleCat(x.cat, 4);
+                        return isUnseenQuestion(x) && isEligibleCat(x.cat, 4);
                     });
                 }
                 if (!unseenStrand.length) {
                     unseenStrand = TEST_BANK.filter(function (x) {
-                        var xs = m.byQ[normTestQKey(x.q)];
-                        return (!xs || xs.seen === 0) && isEligibleCat(x.cat, 3);
+                        return isUnseenQuestion(x) && isEligibleCat(x.cat, 3);
                     });
                 }
-                chosen = pickFromList(unseenStrand);
+                if (!unseenStrand.length) {
+                    unseenStrand = TEST_BANK.filter(function (x) {
+                        return isUnseenQuestion(x);
+                    });
+                }
+                chosen = pickUnseenWeighted(unseenStrand);
             }
 
             if (!chosen) {
@@ -8668,6 +8673,9 @@
                         return catStrandMap[c] === wantStrand && isEligibleCat(c, 3);
                     });
                 }
+                if (!freshCats.length) {
+                    freshCats = allCats.filter(function (c) { return isEligibleCat(c, 3); });
+                }
                 if (freshCats.length) {
                     var pickFreshCat = pickFromList(freshCats);
                     chosen = makeHillClimbVariant(pickFreshCat, getCatMastery(m, pickFreshCat).tier || 2);
@@ -8676,30 +8684,25 @@
 
             if (!chosen) {
                 var fallbackPool = TEST_BANK.filter(function (x) {
-                    return x.s === wantStrand && recentTestIds.indexOf(x.id) === -1 && isEligibleCat(x.cat, 4);
+                    return !isSunsetQuestion(x) && x.s === wantStrand && recentTestIds.indexOf(x.id) === -1 && isEligibleCat(x.cat, 4);
                 });
                 if (!fallbackPool.length) {
                     fallbackPool = TEST_BANK.filter(function (x) {
-                        return x.s === wantStrand && isEligibleCat(x.cat, 4);
+                        return !isSunsetQuestion(x) && recentTestIds.indexOf(x.id) === -1 && isEligibleCat(x.cat, 3);
                     });
                 }
                 if (!fallbackPool.length) {
                     fallbackPool = TEST_BANK.filter(function (x) {
-                        return x.s === wantStrand && isEligibleCat(x.cat, 3);
+                        return !isSunsetQuestion(x);
                     });
                 }
                 if (!fallbackPool.length) {
-                    fallbackPool = TEST_BANK.filter(function (x) {
-                        return isEligibleCat(x.cat, 4);
-                    });
+                    var anyFreshCat = pickFromList(allCats.filter(function (c) { return catStrandMap[c] === wantStrand; })) || pickFromList(allCats);
+                    chosen = makeHillClimbVariant(anyFreshCat, getCatMastery(m, anyFreshCat).tier || 2);
                 }
-                if (!fallbackPool.length) {
-                    fallbackPool = TEST_BANK.filter(function (x) {
-                        return x.s === wantStrand && catAllowedInRound(x.cat);
-                    });
+                if (!chosen) {
+                    chosen = pickFromList(fallbackPool) || TEST_BANK[0];
                 }
-                if (!fallbackPool.length) fallbackPool = TEST_BANK.filter(function (x) { return x.s === wantStrand; });
-                chosen = pickFromList(fallbackPool) || TEST_BANK[0];
             }
 
             if (isRetryPick) {

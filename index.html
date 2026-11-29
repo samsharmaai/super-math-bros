@@ -3291,7 +3291,7 @@
             <button id="loginBtn" class="login-btn" onclick="appLogin()">LOGIN & PLAY</button>
             <button class="guest-btn" onclick="playAsGuest()">PLAY AS GUEST</button>
             <p class="account-note">Playing as guest keeps progress on this device only. Log in with the same email on every phone and tablet to share friends, coins, and streak.</p>
-            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-11-28b</p>
+            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-11-29a</p>
             <button type="button" class="guest-btn collection-menu-btn" onclick="openCollection()">CHARACTER COLLECTION</button>
 
             <div id="login-status" role="status" aria-live="polite"></div>
@@ -4326,7 +4326,7 @@
         var serverSeen = false;
         var extraCloudDocs = [];
         var cloudStatusText = '';
-        var APP_BUILD = '2026-11-28b';
+        var APP_BUILD = '2026-11-29a';
         var latestKnownBuild = '';
         var playMode = 'classic';
         var pendingTestChoice = null;
@@ -11707,12 +11707,22 @@
         var spriteScratch = null;
 
         function drawIllustratedHero(ctx, id, c, skipShadow) {
-            var K = '#141414';
+            var K = '#18181b';
+            function grad(x0, y0, x1, y1, stops) {
+                var g = ctx.createLinearGradient(x0, y0, x1, y1);
+                for (var i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], c(stops[i][1]));
+                return g;
+            }
+            function rgrad(x0, y0, r0, x1, y1, r1, stops) {
+                var g = ctx.createRadialGradient(x0, y0, r0, x1, y1, r1);
+                for (var i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], c(stops[i][1]));
+                return g;
+            }
             function ell(cx, cy, rx, ry, fill, stroke, sw, rot) {
                 ctx.beginPath();
                 ctx.ellipse(cx, cy, rx, ry, rot || 0, 0, Math.PI * 2);
-                if (fill) { ctx.fillStyle = c(fill); ctx.fill(); }
-                if (stroke) { ctx.strokeStyle = c(stroke); ctx.lineWidth = sw || 2.3; ctx.stroke(); }
+                if (fill) { ctx.fillStyle = typeof fill === 'string' ? c(fill) : fill; ctx.fill(); }
+                if (stroke) { ctx.strokeStyle = c(stroke); ctx.lineWidth = sw || 1.9; ctx.stroke(); }
             }
             function rr(x, y, w, h, r, fill, stroke, sw) {
                 var rad = Math.min(r, w / 2, h / 2);
@@ -11723,13 +11733,13 @@
                 ctx.arcTo(x, y + h, x, y, rad);
                 ctx.arcTo(x, y, x + w, y, rad);
                 ctx.closePath();
-                if (fill) { ctx.fillStyle = c(fill); ctx.fill(); }
-                if (stroke) { ctx.strokeStyle = c(stroke); ctx.lineWidth = sw || 2.3; ctx.stroke(); }
+                if (fill) { ctx.fillStyle = typeof fill === 'string' ? c(fill) : fill; ctx.fill(); }
+                if (stroke) { ctx.strokeStyle = c(stroke); ctx.lineWidth = sw || 1.9; ctx.stroke(); }
             }
             function pth(d, fill, stroke, sw) {
                 var p = new Path2D(d);
-                if (fill) { ctx.fillStyle = c(fill); ctx.fill(p); }
-                if (stroke) { ctx.strokeStyle = c(stroke); ctx.lineWidth = sw || 2.3; ctx.stroke(p); }
+                if (fill) { ctx.fillStyle = typeof fill === 'string' ? c(fill) : fill; ctx.fill(p); }
+                if (stroke) { ctx.strokeStyle = c(stroke); ctx.lineWidth = sw || 1.9; ctx.stroke(p); }
             }
             function txt(str, x, y, sz, fill) {
                 ctx.fillStyle = c(fill);
@@ -11738,757 +11748,671 @@
                 ctx.textBaseline = 'alphabetic';
                 ctx.fillText(str, x, y);
             }
-            function eye(cx, cy, rx, ry, iris) {
-                ell(cx, cy, rx, ry, iris, null, 0);
-                ell(cx, cy + 0.3, rx * 0.55, ry * 0.55, K, null, 0);
-                ell(cx - rx * 0.25, cy - ry * 0.32, Math.max(0.8, rx * 0.38), Math.max(0.8, rx * 0.38), '#ffffff', null, 0);
+            function hiEye(cx, cy, rx, ry, irisTop, irisBot) {
+                ell(cx, cy, rx, ry, '#ffffff', K, 1.2);
+                ell(cx, cy + 0.35, rx * 0.72, ry * 0.76, grad(cx, cy - ry, cx, cy + ry, [[0, irisTop], [1, irisBot]]), null, 0);
+                ell(cx, cy + 0.45, rx * 0.42, ry * 0.48, K, null, 0);
+                ell(cx - rx * 0.28, cy - ry * 0.34, rx * 0.34, ry * 0.28, '#ffffff', null, 0);
+                ell(cx + rx * 0.22, cy + ry * 0.34, rx * 0.16, ry * 0.14, 'rgba(255,255,255,0.75)', null, 0);
+            }
+            function glossBoot(x, y, w, h, topC, midC, botC, soleC) {
+                rr(x, y, w, h, h * 0.48, grad(x, y, x + w, y + h, [[0, topC], [0.55, midC], [1, botC]]), K, 1.9);
+                ell(x + w * 0.33, y + h * 0.28, w * 0.22, h * 0.15, 'rgba(255,255,255,0.42)', null, 0, -0.2);
+                if (soleC) pth('M' + (x + 1.4) + ' ' + (y + h - 1.3) + ' L' + (x + w - 1.4) + ' ' + (y + h - 1.3), null, soleC, 1.5);
+            }
+            function cuffedGlove(cx, cy, r, side) {
+                var cuffX = side < 0 ? cx + r * 0.25 : cx - r * 0.25 - 3.8;
+                rr(cuffX, cy - r * 0.85, 3.8, r * 1.6, 1.8, '#e2e8f0', K, 1.3);
+                ell(cx, cy, r, r * 0.94, rgrad(cx - 1, cy - 1.5, 0.8, cx, cy, r * 1.2, [[0, '#ffffff'], [0.75, '#f1f5f9'], [1, '#cbd5e1']]), K, 1.8);
+                var kx = side < 0 ? cx - 1 : cx + 1;
+                pth('M' + kx + ' ' + (cy - 0.6) + ' Q' + (kx + side * -1.4) + ' ' + (cy + 0.8) + ' ' + kx + ' ' + (cy + 2.2), null, '#94a3b8', 1.1);
+            }
+            function bevelBox(x, y, w, h, base, light, dark, depth) {
+                var d = depth || 3.2;
+                pth('M' + (x + w) + ' ' + y + ' L' + (x + w + d) + ' ' + (y - d * 0.65) + ' L' + (x + w + d) + ' ' + (y + h - d * 0.65) + ' L' + (x + w) + ' ' + (y + h) + ' Z', dark, K, 1.3);
+                pth('M' + x + ' ' + y + ' L' + (x + d) + ' ' + (y - d * 0.65) + ' L' + (x + w + d) + ' ' + (y - d * 0.65) + ' L' + (x + w) + ' ' + y + ' Z', light, K, 1.3);
+                rr(x, y, w, h, 0.5, base, K, 1.5);
+                rr(x + 1, y + 1, w - 2, 1.4, 0.3, 'rgba(255,255,255,0.22)', null, 0);
+            }
+            function drawPlumber(o) {
+                var tall = !!o.tall;
+                var wide = !!o.wide;
+                var bx = wide ? 14.5 : (tall ? 17.5 : 16);
+                var bw = wide ? 35 : (tall ? 29 : 32);
+                glossBoot(bx + 0.5, 50, wide ? 14 : 12.5, 8.2, o.boot[0], o.boot[1], o.boot[2], o.boot[3] || '#291004');
+                glossBoot(64 - bx - (wide ? 14.5 : 13), 50, wide ? 14 : 12.5, 8.2, o.boot[0], o.boot[1], o.boot[2], o.boot[3] || '#291004');
+                rr(bx, 34.5, bw, 15.5, 7.5, grad(bx, 34, bx + bw, 50, [[0, o.shirt[0]], [0.55, o.shirt[1]], [1, o.shirt[2]]]), K, 2);
+                if (o.overalls) {
+                    var ox = wide ? 19.5 : (tall ? 22.5 : 21.5);
+                    var ow = 64 - ox * 2;
+                    pth('M' + ox + ' 34.5 L' + (ox + 5.2) + ' 34.5 L' + (ox + 5.2) + ' 40.5 L' + (64 - ox - 5.2) + ' 40.5 L' + (64 - ox - 5.2) + ' 34.5 L' + (64 - ox) + ' 34.5 L' + (64 - ox + 0.5) + ' 49.5 Q32 53 ' + (ox - 0.5) + ' 49.5 Z', grad(ox, 34, ox + ow, 52, [[0, o.overalls[0]], [0.5, o.overalls[1]], [1, o.overalls[2]]]), K, 1.9);
+                    pth('M25 46 Q32 48.2 39 46', null, 'rgba(15,23,42,0.3)', 1.2);
+                    var btnG = rgrad(25, 41.5, 0.4, 25.5, 42.3, 2.6, [[0, '#fef9c3'], [0.5, '#facc15'], [1, '#ca8a04']]);
+                    ell(ox + 4, 42.3, 2.3, 2.3, btnG, K, 1.2);
+                    ell(64 - ox - 4, 42.3, 2.3, 2.3, btnG, K, 1.2);
+                    ell(ox + 3.3, 41.6, 0.7, 0.7, '#ffffff', null, 0);
+                    ell(64 - ox - 4.7, 41.6, 0.7, 0.7, '#ffffff', null, 0);
+                } else if (o.santa) {
+                    rr(29, 34.5, 6, 15.5, 1.5, '#ffffff', K, 1.3);
+                    rr(bx + 1, 44, bw - 2, 4.2, 1.2, '#18181b', K, 1.4);
+                    rr(28.5, 43.4, 7, 5.4, 1.2, '#facc15', K, 1.4);
+                    rr(30.4, 44.8, 3.2, 2.6, 0.5, '#18181b', null, 0);
+                    rr(bx + 1, 48.2, bw - 2, 3.2, 1.5, '#ffffff', K, 1.3);
+                }
+                cuffedGlove(wide ? 12.2 : 13.5, 41.2, 5, -1);
+                cuffedGlove(wide ? 51.8 : 50.5, 41.2, 5, 1);
+                var fx = wide ? 13.4 : (tall ? 11.4 : 12.6);
+                var fy = tall ? 11.6 : 10.8;
+                ell(32 - fx - 0.8, 24.5, 3, 4, '#f4a26e', K, 1.6);
+                ell(32 + fx + 0.8, 24.5, 3, 4, '#f4a26e', K, 1.6);
+                var hairC = o.hair || '#5c280e';
+                pth('M' + (32 - fx - 1.5) + ' 18.5 Q' + (32 - fx - 3) + ' 23 ' + (32 - fx + 0.5) + ' 27.5 L' + (32 - fx + 2.2) + ' 24 L' + (32 - fx + 2) + ' 18 Z', hairC, K, 1.4);
+                pth('M' + (32 + fx + 1.5) + ' 18.5 Q' + (32 + fx + 3) + ' 23 ' + (32 + fx - 0.5) + ' 27.5 L' + (32 + fx - 2.2) + ' 24 L' + (32 + fx - 2) + ' 18 Z', hairC, K, 1.4);
+                ell(32, 24.6, fx, fy, rgrad(29, 21, 2, 32, 25, 14, [[0, '#fed7aa'], [0.65, '#fbbd8c'], [1, '#e89b66']]), K, 2);
+                ell(23.5, 27, 2.3, 1.3, 'rgba(244,114,182,0.28)', null, 0);
+                ell(40.5, 27, 2.3, 1.3, 'rgba(244,114,182,0.28)', null, 0);
+                pth('M20.5 19 Q32 21.5 43.5 19 Q32 17.5 20.5 19 Z', 'rgba(124,45,18,0.2)', null, 0);
+                hiEye(26.8, 22.8, 2.6, 3.8, o.eye[0], o.eye[1]);
+                hiEye(37.2, 22.8, 2.6, 3.8, o.eye[0], o.eye[1]);
+                if (o.wario) {
+                    pth('M22.5 17.8 L30.5 20.2 M41.5 17.8 L33.5 20.2', null, K, 2);
+                    pth('M17 29.2 L22 26.8 L26 29.6 L32 27 L38 29.6 L42 26.8 L47 29.2 L42.5 32.4 L37 30.8 L32 32.6 L27 30.8 L21.5 32.4 Z', '#18181b', K, 1.3);
+                    ell(32, 26, 5.5, 4, rgrad(30, 24.4, 0.8, 32, 26, 5.6, [[0, '#fda4af'], [0.55, '#fb7185'], [1, '#be123c']]), K, 1.8);
+                    ell(30.4, 24.6, 1.6, 0.9, 'rgba(255,255,255,0.65)', null, 0, -0.25);
+                } else {
+                    pth('M23.5 18.8 Q26.8 17.3 29.8 18.8 M34.2 18.8 Q37.2 17.3 40.5 18.8', null, hairC, 1.6);
+                    if (o.santa) {
+                        pth('M19.5 27.5 Q21 38 32 39.5 Q43 38 44.5 27.5 Q39 30 32 28.5 Q25 30 19.5 27.5 Z', grad(32, 27, 32, 40, [[0, '#ffffff'], [1, '#e2e8f0']]), K, 1.7);
+                        pth('M21 28.6 Q26 32.2 32 30.2 Q38 32.2 43 28.6 Q39 26.2 32 27.2 Q25 26.2 21 28.6 Z', '#ffffff', K, 1.4);
+                    } else {
+                        pth('M20.2 28.8 Q22.2 33 25.5 31.8 Q28.2 34 32 32.2 Q35.8 34 38.5 31.8 Q41.8 33 43.8 28.8 Q40.5 26 32 26.8 Q23.5 26 20.2 28.8 Z', grad(20, 27, 44, 33, [[0, hairC], [1, '#291004']]), K, 1.5);
+                        pth('M29.4 33.4 Q32 35.1 34.6 33.4', null, '#b91c1c', 1.3);
+                    }
+                    ell(32, 26.2, 5.1, 3.8, rgrad(30.2, 24.4, 0.8, 32, 26.2, 5.6, [[0, '#ffedd5'], [0.55, '#fca872'], [1, '#df824b']]), K, 1.8);
+                    ell(30.4, 24.7, 1.6, 0.9, 'rgba(255,255,255,0.65)', null, 0, -0.25);
+                }
+                if (o.santa) {
+                    pth('M16 17.5 Q22 3.5 38 6 Q46 8 49 14 L44 17.5 Z', grad(20, 4, 48, 18, [[0, '#f87171'], [0.5, '#dc2626'], [1, '#991b1b']]), K, 2);
+                    ell(49.5, 13.5, 3.8, 3.8, '#ffffff', K, 1.6);
+                    rr(14.5, 14.5, 35, 5.2, 2.6, '#ffffff', K, 1.7);
+                } else {
+                    var capY = tall ? 4.2 : 4.8;
+                    pth('M15 17.8 Q16.5 ' + capY + ' 32 ' + capY + ' Q47.5 ' + capY + ' 49 17.8 Z', rgrad(28, 9, 2, 32, 13, 18, [[0, o.cap[0]], [0.45, o.cap[1]], [1, o.cap[2]]]), K, 2.1);
+                    pth('M19.5 11.5 Q24 7.2 30 7.5', null, 'rgba(255,255,255,0.35)', 1.5);
+                    ell(32, 11.4, 5.5, 4.3, o.badgeBg || '#ffffff', K, 1.4);
+                    txt(o.letter, 32, 14, 7, o.letterCol);
+                    pth('M14.2 17.8 Q32 13.6 49.8 17.8 Q46.5 20.8 32 19.6 Q17.5 20.8 14.2 17.8 Z', grad(15, 16, 49, 20, [[0, o.cap[1]], [1, o.cap[2]]]), K, 1.9);
+                }
+                if (o.orb === 'fire') {
+                    ell(54, 34, 6.2, 6.2, rgrad(53, 33, 1, 54, 34, 6.5, [[0, '#fef9c3'], [0.45, '#f97316'], [1, '#dc2626']]), K, 1.5);
+                    ell(52.8, 32.8, 2.2, 2.2, '#ffffff', null, 0);
+                } else if (o.orb === 'ice') {
+                    pth('M54 27 L58.5 34 L54 41 L49.5 34 Z', grad(50, 27, 58, 41, [[0, '#e0f2fe'], [0.5, '#38bdf8'], [1, '#0284c7']]), K, 1.5);
+                    pth('M54 29.5 L56.2 34 L54 38.5 L51.8 34 Z', '#ffffff', null, 0);
+                }
+            }
+            function drawSpeedster(o) {
+                if (o.aura) {
+                    ell(32, 28, 25, 24, rgrad(32, 28, 6, 32, 28, 25, [[0, o.aura], [1, 'rgba(255,255,255,0)']]), null, 0);
+                }
+                if (o.backPath) {
+                    pth(o.backPath, grad(10, 4, 54, 28, [[0, o.fur[0]], [0.5, o.fur[1]], [1, o.fur[2]]]), K, 1.9);
+                    if (o.stripePath) pth(o.stripePath, o.stripeCol, null, 0);
+                    if (o.quillHighlight) pth(o.quillHighlight, null, 'rgba(255,255,255,0.55)', 1.2);
+                }
+                glossBoot(17.5, 49.5, 12.5, 8.2, o.shoe[0], o.shoe[1], o.shoe[2], '#18181b');
+                glossBoot(34, 49.5, 12.5, 8.2, o.shoe[0], o.shoe[1], o.shoe[2], '#18181b');
+                if (o.shoeStrap !== false) {
+                    rr(21, 50, 4.4, 7.2, 0.8, o.shoeStrap || '#ffffff', K, 1.1);
+                    rr(38.6, 50, 4.4, 7.2, 0.8, o.shoeStrap || '#ffffff', K, 1.1);
+                    rr(20, 52.4, 2.3, 2.3, 0.5, o.buckle || '#facc15', K, 0.9);
+                    rr(41.7, 52.4, 2.3, 2.3, 0.5, o.buckle || '#facc15', K, 0.9);
+                }
+                if (o.dress) {
+                    pth('M22 33 L42 33 L47 50 Q32 54 17 50 Z', grad(20, 33, 44, 52, [[0, o.dress[0]], [1, o.dress[1]]]), K, 1.9);
+                    if (o.dressTrim) pth('M17.5 49 Q32 53 46.5 49', null, o.dressTrim, 2.4);
+                } else {
+                    ell(32, 41, 8.5, 9.2, grad(24, 32, 40, 50, [[0, o.fur[0]], [0.55, o.fur[1]], [1, o.fur[2]]]), K, 1.9);
+                    if (o.chestFur) {
+                        pth('M24.5 34 Q32 42 39.5 34 Q38 44 32 45.5 Q26 44 24.5 34 Z', o.chestFur, K, 1.5);
+                    } else if (o.belly) {
+                        ell(32, 41.8, 5, 6.2, o.belly, 'rgba(0,0,0,0.2)', 1.2);
+                    }
+                }
+                cuffedGlove(15, 41, 4.5, -1);
+                cuffedGlove(49, 41, 4.5, 1);
+                if (o.gloveAccent) {
+                    ell(15, 41, 2.1, 2.1, o.gloveAccent, null, 0);
+                    ell(49, 41, 2.1, 2.1, o.gloveAccent, null, 0);
+                }
+                if (o.ears !== false) {
+                    pth('M20 16 L17.5 6.5 L26.5 12 Z M44 16 L46.5 6.5 L37.5 12 Z', o.fur[1], K, 1.8);
+                    pth('M20.5 14 L19.2 9.2 L24.2 12.2 Z M43.5 14 L44.8 9.2 L39.8 12.2 Z', o.innerEar || '#fed7aa', null, 0);
+                }
+                ell(32, 22.8, 11.8, 10.6, rgrad(29, 18, 2, 32, 23, 12, [[0, o.fur[0]], [0.5, o.fur[1]], [1, o.fur[2]]]), K, 2);
+                if (o.headBand) {
+                    pth('M21 15 Q32 11 43 15', null, o.headBand, 3);
+                }
+                if (o.visor) {
+                    rr(21.5, 17.8, 21, 7.6, 3.6, '#0f172a', '#94a3b8', 1.5);
+                    ell(27.5, 21.6, 2.8, 1.9, '#ef4444', null, 0);
+                    ell(36.5, 21.6, 2.8, 1.9, '#ef4444', null, 0);
+                    ell(26.8, 21.1, 1, 0.7, '#fecaca', null, 0);
+                    ell(35.8, 21.1, 1, 0.7, '#fecaca', null, 0);
+                    pth('M24 26.2 L32 31.2 L40 26.2 L37 29.6 L27 29.6 Z', grad(24, 26, 40, 31, [[0, '#f1f5f9'], [1, '#64748b']]), K, 1.6);
+                    return;
+                }
+                if (o.joinedEyes) {
+                    pth('M23.5 23.5 Q24 16 28.5 16.5 Q31 17 32 20 Q33 17 35.5 16.5 Q40 16 40.5 23.5 Q36 26.5 32 25.5 Q28 26.5 23.5 23.5 Z', o.eyeWhite || '#ffffff', K, 1.5);
+                    ell(29.2, 21.8, 2, 3.1, grad(29, 18, 29, 25, [[0, o.eye[0]], [1, o.eye[1]]]), null, 0);
+                    ell(34.8, 21.8, 2, 3.1, grad(35, 18, 35, 25, [[0, o.eye[0]], [1, o.eye[1]]]), null, 0);
+                    ell(29.4, 22, 1.0, 1.7, K, null, 0);
+                    ell(34.6, 22, 1.0, 1.7, K, null, 0);
+                    ell(28.5, 20.5, 0.9, 1.0, '#ffffff', null, 0);
+                    ell(33.9, 20.5, 0.9, 1.0, '#ffffff', null, 0);
+                    if (o.fierceBrow) pth('M24 17.2 L31.2 19.6 M40 17.2 L32.8 19.6', null, K, 1.6);
+                } else {
+                    hiEye(27.8, 22.2, 2.9, 3.9, o.eye[0], o.eye[1]);
+                    hiEye(36.2, 22.2, 2.9, 3.9, o.eye[0], o.eye[1]);
+                }
+                if (o.gem) ell(32, 16.4, 1.8, 2.4, o.gem, K, 1.1);
+                ell(32, 28.2, 9.2, 4.6, grad(32, 24, 32, 33, [[0, o.muzzle ? o.muzzle[0] : '#ffedd5'], [1, o.muzzle ? o.muzzle[1] : '#fdba74']]), K, 1.7);
+                ell(32, 25.8, 2.1, 1.3, o.noseCol || K, null, 0);
+                ell(31.2, 25.3, 0.7, 0.4, '#ffffff', null, 0);
+                pth(o.smirk ? 'M29.2 29.8 Q33.2 31.6 36.5 29.2' : 'M28.8 29.8 Q32 31.8 35.2 29.8', null, K, 1.4);
             }
 
             if (!skipShadow && id !== 'coin') {
-                ctx.fillStyle = 'rgba(0,0,0,0.22)';
+                ctx.fillStyle = 'rgba(0,0,0,0.25)';
                 ctx.beginPath();
-                ctx.ellipse(32, 59.5, 15, 2.8, 0, 0, Math.PI * 2);
+                ctx.ellipse(32, 60, 16, 3, 0, 0, Math.PI * 2);
                 ctx.fill();
             }
 
             if (id === 'coin') {
-                ell(32, 32, 22, 22, '#f59e0b', K, 3);
-                ell(32, 32, 18.5, 18.5, '#fde047', '#b45309', 1.8);
-                rr(28.5, 19, 7, 26, 3.5, '#f59e0b', '#92400e', 1.8);
-                rr(30, 21, 2.5, 22, 1.2, '#fef9c3', null, 0);
+                ell(32, 32, 22, 22, grad(14, 12, 50, 52, [[0, '#fef08a'], [0.45, '#f59e0b'], [1, '#b45309']]), K, 2.6);
+                ell(32, 32, 18.2, 18.2, grad(16, 16, 48, 48, [[0, '#fef9c3'], [0.55, '#fde047'], [1, '#d97706']]), '#b45309', 1.6);
+                rr(28.5, 19, 7, 26, 3.5, grad(28, 19, 36, 45, [[0, '#fbbf24'], [1, '#b45309']]), '#92400e', 1.6);
+                rr(30, 21, 2.4, 22, 1.1, '#fef9c3', null, 0);
                 pth('M20 18 L22 13 L24 18 L29 20 L24 22 L22 27 L20 22 L15 20 Z', '#ffffff', null, 0);
                 return;
             }
             if (id === 'mario') {
-                rr(18, 49, 11, 8, 4, '#6b2f12', K, 2.4);
-                rr(35, 49, 11, 8, 4, '#6b2f12', K, 2.4);
-                rr(17, 34, 30, 16, 7, '#e52521', K, 2.4);
-                pth('M22 34 L22 49 Q32 52 42 49 L42 34 L37 34 L37 40 L27 40 L27 34 Z', '#1d4ed8', K, 2.2);
-                ell(25.5, 42.2, 2.3, 2.3, '#fde047', K, 1.2);
-                ell(38.5, 42.2, 2.3, 2.3, '#fde047', K, 1.2);
-                ell(14.8, 41, 5, 5, '#ffffff', K, 2.2);
-                ell(49.2, 41, 5, 5, '#ffffff', K, 2.2);
-                ell(32, 24, 13, 11, '#fbbd8c', K, 2.4);
-                eye(26.5, 22.8, 2.4, 3.6, '#1d4ed8');
-                eye(37.5, 22.8, 2.4, 3.6, '#1d4ed8');
-                pth('M21.5 29 Q27 33.2 32 30 Q37 33.2 42.5 29 Q39 25.8 32 27 Q25 25.8 21.5 29 Z', '#4a1f0a', K, 1.5);
-                ell(32, 26, 5.1, 3.7, '#fca872', K, 2);
-                pth('M16 17 Q18 5.5 32 5.5 Q46 5.5 48 17 Z', '#e52521', K, 2.4);
-                ell(32, 11.8, 5.2, 4.1, '#ffffff', K, 1.4);
-                txt('M', 32, 14.3, 6.6, '#e52521');
-                pth('M15 17 Q32 13.8 49 17 Q46 20 32 19 Q18 20 15 17 Z', '#b91c1c', K, 2);
+                drawPlumber({ cap: ['#f87171', '#e52521', '#991b1b'], shirt: ['#ef4444', '#dc2626', '#991b1b'], overalls: ['#3b82f6', '#1d4ed8', '#1e3a8a'], boot: ['#92400e', '#6b2f12', '#3b1806'], eye: ['#38bdf8', '#1d4ed8'], letter: 'M', letterCol: '#dc2626' });
                 return;
             }
             if (id === 'luigi') {
-                rr(19, 50, 10, 7.5, 3.6, '#6b2f12', K, 2.4);
-                rr(35, 50, 10, 7.5, 3.6, '#6b2f12', K, 2.4);
-                rr(19, 34, 26, 17, 7, '#22c55e', K, 2.4);
-                pth('M23 34 L23 50 Q32 52 41 50 L41 34 L36.5 34 L36.5 40.5 L27.5 40.5 L27.5 34 Z', '#1e3a8a', K, 2.2);
-                ell(26, 42.5, 2.1, 2.1, '#fde047', K, 1.2);
-                ell(38, 42.5, 2.1, 2.1, '#fde047', K, 1.2);
-                ell(15.8, 41.5, 4.6, 4.6, '#ffffff', K, 2.2);
-                ell(48.2, 41.5, 4.6, 4.6, '#ffffff', K, 2.2);
-                ell(32, 23.5, 11.5, 11.8, '#fbbd8c', K, 2.4);
-                eye(27, 22.4, 2.3, 3.7, '#0284c7');
-                eye(37, 22.4, 2.3, 3.7, '#0284c7');
-                pth('M23 28.5 Q27 32 32 29.5 Q37 32 41 28.5 Q38 26 32 27 Q26 26 23 28.5 Z', '#3b1806', K, 1.5);
-                ell(32, 25.5, 4.7, 3.7, '#fca872', K, 2);
-                pth('M17 16.5 Q19 4.5 32 4.5 Q45 4.5 47 16.5 Z', '#22c55e', K, 2.4);
-                ell(32, 10.8, 4.9, 3.9, '#ffffff', K, 1.4);
-                txt('L', 32, 13.3, 6.6, '#16a34a');
-                pth('M16 16.5 Q32 13.5 48 16.5 Q45 19.5 32 18.5 Q19 19.5 16 16.5 Z', '#15803d', K, 2);
-                return;
-            }
-            if (id === 'yoshi') {
-                pth('M17 31 L11 27 L16 23 L13 17 L19 19 L17 12 L23 16 Z', '#dc2626', K, 1.9);
-                ell(18.5, 39.5, 6.2, 5.2, '#dc2626', K, 2.2);
-                ell(30, 40.5, 11, 10.5, '#4ade80', K, 2.4);
-                ell(32.5, 41.5, 7, 8.2, '#ffffff', null, 0);
-                rr(20, 49, 10.5, 8, 4, '#ea580c', K, 2.3);
-                rr(33.5, 49, 10.5, 8, 4, '#ea580c', K, 2.3);
-                ell(27, 19, 7.8, 9, '#4ade80', K, 2.4);
-                ell(24.8, 15.5, 3.3, 5.2, '#ffffff', K, 1.8);
-                ell(30.8, 15.5, 3.3, 5.2, '#ffffff', K, 1.8);
-                eye(25.5, 16, 1.7, 2.6, '#0284c7');
-                eye(31.3, 16, 1.7, 2.6, '#0284c7');
-                ell(41, 23.5, 10.2, 8.2, '#4ade80', K, 2.4);
-                ell(44, 20.2, 1.3, 1.7, K, null, 0);
-                ell(26.5, 26.2, 6.2, 4.2, '#ffffff', null, 0);
-                pth('M35 28 Q40 31 46 28', null, K, 1.8);
-                return;
-            }
-            if (id === 'toad') {
-                rr(19, 50, 10, 7, 3.5, '#78350f', K, 2.3);
-                rr(35, 50, 10, 7, 3.5, '#78350f', K, 2.3);
-                rr(21, 38, 22, 13, 6, '#ffffff', K, 2.3);
-                pth('M21 37 L28.5 37 L28.5 47.5 L21 47.5 Z M35.5 37 L43 37 L43 47.5 L35.5 47.5 Z', '#2563eb', K, 2.1);
-                ell(16.5, 42.5, 4, 4, '#fde2c4', K, 2);
-                ell(47.5, 42.5, 4, 4, '#fde2c4', K, 2);
-                ell(32, 31, 10, 8.2, '#fde2c4', K, 2.3);
-                eye(28.5, 29.8, 1.8, 3, K);
-                eye(35.5, 29.8, 1.8, 3, K);
-                pth('M28.8 34.2 Q32 37 35.2 34.2', null, '#b91c1c', 2);
-                ell(32, 17, 19, 12, '#ffffff', K, 2.5);
-                ctx.save();
-                ctx.beginPath();
-                ctx.ellipse(32, 17, 17.8, 10.8, 0, 0, Math.PI * 2);
-                ctx.clip();
-                ell(32, 14.5, 6.2, 6.2, '#ef4444', null, 0);
-                ell(15.5, 18, 5.2, 5.2, '#ef4444', null, 0);
-                ell(48.5, 18, 5.2, 5.2, '#ef4444', null, 0);
-                ctx.restore();
-                return;
-            }
-            if (id === 'peach') {
-                pth('M17 18 Q12 31 15 43 L49 43 Q52 31 47 18 Z', '#facc15', K, 2.3);
-                pth('M15 56 L22 36 L42 36 L49 56 Q32 59 15 56 Z', '#f472b6', K, 2.4);
-                pth('M19 41 Q26 46 32 42 Q38 46 45 41', '#ec4899', K, 1.8);
-                ell(17.5, 43, 3.8, 3.8, '#ffffff', K, 2);
-                ell(46.5, 43, 3.8, 3.8, '#ffffff', K, 2);
-                ell(32, 25, 10, 9.5, '#fde2c4', K, 2.3);
-                pth('M20 22 Q24 12 32 14 Q40 12 44 22 Q39 18 32 19 Q25 18 20 22 Z', '#fde047', K, 2);
-                pth('M25 13.5 L27 6 L32 10 L37 6 L39 13.5 Z', '#fbbf24', K, 2);
-                ell(32, 10.5, 1.7, 1.7, '#ef4444', null, 0);
-                eye(28, 25, 2, 3, '#0284c7');
-                eye(36, 25, 2, 3, '#0284c7');
-                pth('M30 30.5 Q32 32 34 30.5', null, '#ec4899', 1.8);
-                ell(21, 27, 2.3, 2.3, '#38bdf8', K, 1.4);
-                ell(43, 27, 2.3, 2.3, '#38bdf8', K, 1.4);
-                ell(32, 38.2, 2.8, 3.6, '#38bdf8', '#fde047', 1.6);
-                return;
-            }
-            if (id === 'bowser') {
-                ell(32, 40.5, 16.5, 13, '#16a34a', K, 2.4);
-                rr(21, 49.5, 9.5, 7.5, 3.5, '#facc15', K, 2.2);
-                rr(33.5, 49.5, 9.5, 7.5, 3.5, '#facc15', K, 2.2);
-                ell(32, 42, 11, 10.5, '#fde047', K, 2.1);
-                pth('M23 39 L41 39 M23 44 L41 44 M25 49 L39 49', null, '#ca8a04', 1.8);
-                ell(15, 40, 4.8, 4.8, '#facc15', K, 2.1);
-                ell(49, 40, 4.8, 4.8, '#facc15', K, 2.1);
-                pth('M18 16 L12 7.5 L23 13 Z', '#fef3c7', K, 2);
-                pth('M46 16 L52 7.5 L41 13 Z', '#fef3c7', K, 2);
-                pth('M24 13 Q32 3.5 40 13 Z', '#dc2626', K, 2);
-                ell(32, 22.5, 13, 10.2, '#4ade80', K, 2.4);
-                ell(32, 27.2, 11.2, 6.2, '#facc15', K, 2);
-                eye(27, 20.2, 2.1, 2.5, '#dc2626');
-                eye(37, 20.2, 2.1, 2.5, '#dc2626');
-                pth('M23.5 16.8 L30 19 M40.5 16.8 L34 19', null, '#dc2626', 2.4);
-                pth('M25.5 30 L27.8 33.8 L30 30 Z M34 30 L36.2 33.8 L38.5 30 Z', '#ffffff', K, 1.2);
-                return;
-            }
-            if (id === 'dk') {
-                rr(18, 49, 11, 8, 4, '#78350f', K, 2.3);
-                rr(35, 49, 11, 8, 4, '#78350f', K, 2.3);
-                ell(15, 40, 6, 9, '#78350f', K, 2.3, 0.2);
-                ell(49, 40, 6, 9, '#78350f', K, 2.3, -0.2);
-                ell(32, 40, 13.5, 12, '#78350f', K, 2.4);
-                ell(32, 40.5, 9.5, 8.5, '#fbbd8c', K, 1.6);
-                ell(19, 22, 3.2, 4, '#fbbd8c', K, 2);
-                ell(45, 22, 3.2, 4, '#fbbd8c', K, 2);
-                pth('M24 14 Q28 4 35 6 Q39 9 37 14 Z', '#78350f', K, 2.2);
-                ell(32, 21, 11.5, 9.5, '#78350f', K, 2.4);
-                ell(32, 21.5, 8.5, 4.2, '#fbbd8c', K, 1.6);
-                eye(28.5, 21.2, 1.9, 2.6, '#451a03');
-                eye(35.5, 21.2, 1.9, 2.6, '#451a03');
-                ell(32, 28, 11, 6.2, '#fbbd8c', K, 2.2);
-                pth('M25 29 Q32 32.5 39 29', null, '#451a03', 2);
-                pth('M29 34 L35 34 L36.5 49 L32 54 L27.5 49 Z', '#dc2626', K, 2);
-                txt('DK', 32, 47.5, 5.8, '#fde047');
-                return;
-            }
-            if (id === 'wario') {
-                rr(17, 50, 12, 7, 3.5, '#16a34a', K, 2.3);
-                rr(35, 50, 12, 7, 3.5, '#16a34a', K, 2.3);
-                rr(15, 34, 34, 16.5, 8, '#facc15', K, 2.4);
-                pth('M20 34 L20 50 Q32 53 44 50 L44 34 L38 34 L38 40 L26 40 L26 34 Z', '#7e22ce', K, 2.2);
-                ell(24.5, 42.5, 2.2, 2.2, '#fde047', K, 1.2);
-                ell(39.5, 42.5, 2.2, 2.2, '#fde047', K, 1.2);
-                ell(13.8, 41.5, 5, 5, '#ffffff', K, 2.2);
-                ell(50.2, 41.5, 5, 5, '#ffffff', K, 2.2);
-                ell(32, 24.5, 13.8, 10.8, '#fbbd8c', K, 2.4);
-                eye(26.5, 22.5, 2.2, 3, K);
-                eye(37.5, 22.5, 2.2, 3, K);
-                pth('M18 29 L23 32 L27 28.5 L32 31 L37 28.5 L41 32 L46 29', null, K, 2.4);
-                ell(32, 26.2, 5.8, 4, '#f472b6', K, 2);
-                pth('M15.5 17 Q18 6 32 6 Q46 6 48.5 17 Z', '#facc15', K, 2.4);
-                ell(32, 11.8, 5.4, 4.1, '#ffffff', K, 1.4);
-                txt('W', 32, 14.3, 6.3, '#1d4ed8');
-                pth('M14.5 17 Q32 14 49.5 17 Q46 19.8 32 19 Q18 19.8 14.5 17 Z', '#ffffff', K, 2);
-                return;
-            }
-            if (id === 'daisy') {
-                pth('M17 19 Q13 29 15 36 Q19 37 21 34 L43 34 Q45 37 49 36 Q51 29 47 19 Z', '#b45309', K, 2.3);
-                pth('M15 56 L22 36 L42 36 L49 56 Q32 59 15 56 Z', '#fbbf24', K, 2.4);
-                pth('M19 41 Q26 46 32 42 Q38 46 45 41', '#f97316', K, 1.8);
-                pth('M24 35 Q32 39 40 35', '#ffffff', K, 1.8);
-                ell(17.5, 43, 3.8, 3.8, '#ffffff', K, 2);
-                ell(46.5, 43, 3.8, 3.8, '#ffffff', K, 2);
-                ell(32, 25, 10, 9.5, '#fbbd8c', K, 2.3);
-                pth('M20 22 Q24 12 32 14 Q40 12 44 22 Q39 18 32 19 Q25 18 20 22 Z', '#b45309', K, 2);
-                pth('M25 13.5 L27 6.5 L32 10 L37 6.5 L39 13.5 Z', '#f59e0b', K, 2);
-                ell(32, 10.5, 1.8, 1.8, '#14b8a6', null, 0);
-                eye(28, 25, 2, 3, '#0284c7');
-                eye(36, 25, 2, 3, '#0284c7');
-                pth('M29.5 30.2 Q32 32.4 34.5 30.2', null, '#ea580c', 1.8);
-                ell(21, 27, 2.4, 2.4, '#2dd4bf', '#ffffff', 1.4);
-                ell(43, 27, 2.4, 2.4, '#2dd4bf', '#ffffff', 1.4);
-                ell(32, 38.2, 2.8, 2.8, '#2dd4bf', '#ffffff', 1.6);
-                return;
-            }
-            if (id === 'sonic') {
-                pth('M18 16 L6 21 L16 26 L7 33 L19 34 L12 40 L23 38 Z', '#2563eb', K, 2.3);
-                rr(19, 50, 11, 7, 3.5, '#ef4444', K, 2.2);
-                rr(34, 50, 11, 7, 3.5, '#ef4444', K, 2.2);
-                pth('M21 53.5 L28 53.5 M36 53.5 L43 53.5', null, '#ffffff', 2.2);
-                ell(32, 41, 8.8, 9.8, '#2563eb', K, 2.3);
-                ell(32, 41.8, 5.2, 6.2, '#fed7aa', null, 0);
-                ell(19, 42, 4.3, 4.3, '#ffffff', K, 2);
-                ell(45, 42, 4.3, 4.3, '#ffffff', K, 2);
-                pth('M22 13 L25 4.5 L30 12 Z', '#2563eb', K, 2.1);
-                pth('M35 12 L40 4.5 L43 13 Z', '#2563eb', K, 2.1);
-                ell(33, 22, 12.6, 12, '#2563eb', K, 2.4);
-                ell(33.5, 21, 8, 6.2, '#ffffff', K, 1.8);
-                eye(31, 21.5, 2, 3.4, '#16a34a');
-                eye(36.5, 21.5, 2, 3.4, '#16a34a');
-                ell(34, 28, 9.4, 4.8, '#fed7aa', K, 2);
-                ell(41.5, 26.2, 2.4, 1.5, K, null, 0);
-                pth('M30 29.5 Q34 31.5 37.5 29.5', null, K, 1.6);
-                return;
-            }
-            if (id === 'tails') {
-                ell(14, 42.5, 7.5, 4.2, '#f59e0b', K, 2.1, -0.42);
-                ell(14, 49, 7.5, 4.2, '#f59e0b', K, 2.1, 0.26);
-                ell(9.2, 40.5, 3, 2.5, '#ffffff', null, 0);
-                ell(9.2, 50, 3, 2.5, '#ffffff', null, 0);
-                rr(20.5, 50, 10, 7, 3.5, '#ef4444', K, 2.2);
-                rr(33.5, 50, 10, 7, 3.5, '#ef4444', K, 2.2);
-                ell(32, 41, 8.5, 9.5, '#f59e0b', K, 2.3);
-                ell(32, 40.8, 5.5, 6.5, '#ffffff', null, 0);
-                ell(19.5, 42, 4.2, 4.2, '#ffffff', K, 2);
-                ell(44.5, 42, 4.2, 4.2, '#ffffff', K, 2);
-                pth('M19 17 L20.5 4.5 L29.5 12.5 Z', '#f59e0b', K, 2.2);
-                pth('M21.5 15 L22 7.5 L27.5 13 Z', '#ffffff', null, 0);
-                pth('M45 17 L43.5 4.5 L34.5 12.5 Z', '#f59e0b', K, 2.2);
-                pth('M42.5 15 L42 7.5 L36.5 13 Z', '#ffffff', null, 0);
-                ell(32, 23, 11.8, 11.2, '#f59e0b', K, 2.4);
-                pth('M19 26 Q24 22 32 23 Q40 22 45 26 Q42 32 32 32 Q22 32 19 26 Z', '#ffffff', K, 1.8);
-                eye(28.5, 21, 2.2, 3.4, '#0284c7');
-                eye(35.5, 21, 2.2, 3.4, '#0284c7');
-                ell(32, 25.8, 1.9, 1.5, K, null, 0);
-                return;
-            }
-            if (id === 'knuckles') {
-                rr(19, 50, 11, 7, 3.5, '#ef4444', K, 2.2);
-                rr(34, 50, 11, 7, 3.5, '#ef4444', K, 2.2);
-                rr(21, 47.5, 7, 3, 1.2, '#16a34a', K, 1.4);
-                rr(36, 47.5, 7, 3, 1.2, '#16a34a', K, 1.4);
-                ell(32, 41, 9, 9.5, '#dc2626', K, 2.3);
-                pth('M26 38 Q32 42 38 38 Q35 41 32 41 Q29 41 26 38 Z', '#ffffff', null, 0);
-                pth('M18 18 Q13 28 16 37 L21 35 Q19 27 22 20 Z', '#dc2626', K, 2.1);
-                pth('M46 18 Q51 28 48 37 L43 35 Q45 27 42 20 Z', '#dc2626', K, 2.1);
-                ell(16, 43, 5.2, 5, '#ffffff', K, 2.1);
-                ell(48, 43, 5.2, 5, '#ffffff', K, 2.1);
-                ell(32, 22, 12, 11, '#dc2626', K, 2.4);
-                ell(32, 20.5, 8, 5.5, '#ffffff', K, 1.8);
-                eye(29, 21, 2, 3, '#7e22ce');
-                eye(35, 21, 2, 3, '#7e22ce');
-                pth('M24 17 L32 20 L40 17', null, '#dc2626', 2.8);
-                ell(32, 27.8, 9.2, 4.8, '#fed7aa', K, 2);
-                ell(32, 26, 2.2, 1.5, K, null, 0);
-                return;
-            }
-            if (id === 'amy') {
-                rr(20, 50, 10, 7.5, 3.5, '#dc2626', K, 2.2);
-                rr(34, 50, 10, 7.5, 3.5, '#dc2626', K, 2.2);
-                pth('M18 50 L24 34 L40 34 L46 50 Z', '#ef4444', K, 2.3);
-                pth('M18 49 L46 49', null, '#ffffff', 2.5);
-                ell(16.5, 42, 4.2, 4.2, '#ffffff', K, 2);
-                ell(47.5, 42, 4.2, 4.2, '#ffffff', K, 2);
-                pth('M22 13 L25 5.5 L30 12 Z M34 12 L39 5.5 L42 13 Z', '#f472b6', K, 2);
-                pth('M17 20 Q15 29 19 33 L45 33 Q49 29 47 20 Q45 10 32 10 Q19 10 17 20 Z', '#f472b6', K, 2.3);
-                pth('M20 15 Q32 9.5 44 15 Q41 12.5 32 12.5 Q23 12.5 20 15 Z', '#dc2626', K, 2);
-                ell(32, 22, 7.8, 5.8, '#ffffff', K, 1.8);
-                eye(29, 22.2, 2, 3.2, '#16a34a');
-                eye(35, 22.2, 2, 3.2, '#16a34a');
-                ell(32, 28.2, 8.8, 4.6, '#fed7aa', K, 2);
-                ell(32, 26.2, 1.8, 1.3, K, null, 0);
-                return;
-            }
-            if (id === 'shadow') {
-                pth('M18 15 L6 12 L15 22 L6 28 L18 30 Z M46 15 L58 12 L49 22 L58 28 L46 30 Z', '#1f2937', K, 2.2);
-                pth('M9 14 L15 19 M55 14 L49 19', null, '#dc2626', 2.5);
-                rr(19, 50, 11, 7, 3.5, '#dc2626', K, 2.2);
-                rr(34, 50, 11, 7, 3.5, '#dc2626', K, 2.2);
-                ell(32, 41, 8.8, 9.5, '#1f2937', K, 2.3);
-                pth('M26 36 L32 43 L38 36 Q32 38 26 36 Z', '#ffffff', K, 1.4);
-                ell(18.5, 42, 4.3, 4.3, '#ffffff', K, 2);
-                ell(45.5, 42, 4.3, 4.3, '#ffffff', K, 2);
-                pth('M22 13 L25 5 L30 12 Z M34 12 L39 5 L42 13 Z', '#1f2937', K, 2.1);
-                ell(32, 22, 12, 11.2, '#1f2937', K, 2.4);
-                ell(32, 21.5, 7.8, 5.5, '#ffffff', K, 1.8);
-                eye(29, 22, 2, 3, '#dc2626');
-                eye(35, 22, 2, 3, '#dc2626');
-                pth('M24 17.5 L32 20.5 L40 17.5', null, '#dc2626', 2.6);
-                ell(32, 28, 9, 4.6, '#fed7aa', K, 2);
-                ell(32, 26.2, 2, 1.4, K, null, 0);
-                return;
-            }
-            if (id === 'cream') {
-                pth('M23 14 Q11 18 12 40 Q15 45 19 39 Q19 26 25 18 Z', '#fde68a', K, 2.2);
-                pth('M41 14 Q53 18 52 40 Q49 45 45 39 Q45 26 39 18 Z', '#fde68a', K, 2.2);
-                ell(15.5, 33, 2.2, 6, '#f9a8d4', null, 0);
-                ell(48.5, 33, 2.2, 6, '#f9a8d4', null, 0);
-                rr(20, 50, 10, 7, 3.5, '#f97316', K, 2.2);
-                rr(34, 50, 10, 7, 3.5, '#f97316', K, 2.2);
-                pth('M20 49 L24 35 L40 35 L44 49 Z', '#fb923c', K, 2.2);
-                pth('M28 35 L32 39 L36 35', '#38bdf8', K, 1.6);
-                ell(32, 23, 11, 10.2, '#fef3c7', K, 2.3);
-                eye(28, 23, 2.2, 3.4, '#b45309');
-                eye(36, 23, 2.2, 3.4, '#b45309');
-                ell(32, 26.5, 1.6, 1.2, '#f97316', null, 0);
-                pth('M29.5 29 Q32 31 34.5 29', null, '#9a3412', 1.6);
-                return;
-            }
-            if (id === 'rouge') {
-                pth('M18 33 L7 27 L11 40 L20 41 Z M46 33 L57 27 L53 40 L44 41 Z', '#312e81', K, 2.1);
-                rr(20, 48, 10, 9, 3.5, '#ffffff', K, 2.2);
-                rr(34, 48, 10, 9, 3.5, '#ffffff', K, 2.2);
-                ell(25, 49, 2.2, 2, '#f472b6', null, 0);
-                ell(39, 49, 2.2, 2, '#f472b6', null, 0);
-                ell(32, 41, 8.5, 8.8, '#1e1b4b', K, 2.3);
-                pth('M26 35 Q29 32 32 36 Q35 32 38 35 Q38 41 32 44 Q26 41 26 35 Z', '#f472b6', K, 1.8);
-                pth('M18 18 L15 4 L28 13 Z M46 18 L49 4 L36 13 Z', '#ffffff', K, 2.2);
-                pth('M19.5 16 L18 7.5 L26 13.5 Z M44.5 16 L46 7.5 L38 13.5 Z', '#f9a8d4', null, 0);
-                ell(32, 23, 11.2, 10.2, '#ffffff', K, 2.3);
-                ell(28.2, 21.5, 3, 2.8, '#38bdf8', K, 1.4);
-                ell(35.8, 21.5, 3, 2.8, '#38bdf8', K, 1.4);
-                eye(28.2, 22.5, 1.8, 2.3, '#0d9488');
-                eye(35.8, 22.5, 1.8, 2.3, '#0d9488');
-                ell(32, 28, 8.5, 4.5, '#fed7aa', K, 1.9);
-                ell(32, 26.2, 1.7, 1.2, K, null, 0);
-                return;
-            }
-            if (id === 'santa_mario') {
-                rr(18, 50, 11, 7, 3.5, '#1f2937', K, 2.3);
-                rr(35, 50, 11, 7, 3.5, '#1f2937', K, 2.3);
-                rr(18.5, 47, 10, 4, 2, '#ffffff', K, 1.9);
-                rr(35.5, 47, 10, 4, 2, '#ffffff', K, 1.9);
-                rr(16, 33, 32, 16, 7, '#dc2626', K, 2.4);
-                rr(29, 34, 6, 15, 2, '#ffffff', K, 1.8);
-                rr(16, 41, 32, 4.5, 2, '#1f2937', K, 2);
-                rr(28.5, 40, 7, 6.5, 1.6, '#facc15', K, 1.8);
-                rr(30.5, 41.8, 3, 3, 0.8, '#1f2937', null, 0);
-                ell(14.5, 40.5, 4.8, 4.8, '#ffffff', K, 2.2);
-                ell(49.5, 40.5, 4.8, 4.8, '#ffffff', K, 2.2);
-                ell(32, 24, 12.2, 10.5, '#fbd3ad', K, 2.4);
-                eye(28, 22, 2, 2.8, '#2563eb');
-                eye(36, 22, 2, 2.8, '#2563eb');
-                pth('M19 26 Q18 37 32 39 Q46 37 45 26 Q39 29 32 29 Q25 29 19 26 Z', '#ffffff', K, 2.2);
-                pth('M22 27.2 Q27 24 32 26.8 Q37 24 42 27.2 Q39 30.8 32 29.8 Q25 30.8 22 27.2 Z', '#f8fafc', K, 1.9);
-                ell(32, 24.8, 4.2, 3.1, '#f4a97b', K, 1.9);
-                pth('M18 17 Q22 4 38 6 Q51 8 53 19 Q46 18 42 14 Q33 17 18 17 Z', '#dc2626', K, 2.4);
-                rr(16.5, 14.5, 30, 6, 3, '#ffffff', K, 2.2);
-                ell(53, 20, 4.5, 4.5, '#ffffff', K, 2.1);
-                return;
-            }
-            if (id === 'reindeer_yoshi') {
-                pth('M24 13 L18 5 M21 9 L15 9 M22 10 L22 5', null, '#92400e', 3.4);
-                pth('M40 13 L46 5 M43 9 L49 9 M42 10 L42 5', null, '#92400e', 3.4);
-                pth('M24 13 L18 5 M21 9 L15 9 M22 10 L22 5', null, '#d97706', 1.8);
-                pth('M40 13 L46 5 M43 9 L49 9 M42 10 L42 5', null, '#d97706', 1.8);
-                ell(21, 37, 5, 4.5, '#dc2626', K, 2.1);
-                rr(19, 50, 11, 7, 3.5, '#dc2626', K, 2.2);
-                rr(34, 50, 11, 7, 3.5, '#dc2626', K, 2.2);
-                ell(32, 41.5, 10.5, 10, '#22c55e', K, 2.4);
-                ell(32, 43, 6.8, 7.5, '#ffffff', K, 1.8);
-                rr(21, 32.5, 22, 5, 2.5, '#dc2626', K, 2);
-                ell(32, 36.2, 3.3, 3.3, '#facc15', K, 1.7);
-                ell(28, 17.5, 5, 6.5, '#22c55e', K, 2.2);
-                ell(36, 17.5, 5, 6.5, '#22c55e', K, 2.2);
-                ell(28, 17.8, 3.3, 4.8, '#ffffff', K, 1.5);
-                ell(36, 17.8, 3.3, 4.8, '#ffffff', K, 1.5);
-                eye(28.4, 18.2, 1.7, 2.4, '#1d4ed8');
-                eye(35.6, 18.2, 1.7, 2.4, '#1d4ed8');
-                ell(32, 25.5, 11.5, 7.2, '#22c55e', K, 2.3);
-                ell(32, 28.5, 8.5, 4.2, '#ffffff', K, 1.7);
-                ell(40.5, 23.5, 4.6, 4.2, '#ef4444', K, 2.1);
-                ell(39.2, 22.2, 1.5, 1.2, '#fecaca', null, 0);
-                return;
-            }
-            if (id === 'elf_toad') {
-                pth('M16 54 Q13 51 15 49 L28 50 L28 56 L18 56 Z', '#15803d', K, 2.2);
-                pth('M48 54 Q51 51 49 49 L36 50 L36 56 L46 56 Z', '#15803d', K, 2.2);
-                ell(14.5, 49.5, 2.3, 2.3, '#fde047', K, 1.4);
-                ell(49.5, 49.5, 2.3, 2.3, '#fde047', K, 1.4);
-                rr(19, 36, 26, 14, 5, '#dc2626', K, 2.2);
-                pth('M22 35 L42 35 L44 49 L38 46 L32 50 L26 46 L20 49 Z', '#16a34a', K, 2.2);
-                ell(32, 40, 2, 2, '#fde047', K, 1.3);
-                ell(32, 45, 2, 2, '#fde047', K, 1.3);
-                ell(16.5, 42, 4, 4, '#ffffff', K, 2);
-                ell(47.5, 42, 4, 4, '#ffffff', K, 2);
-                ell(32, 28.5, 10, 8, '#fbd3ad', K, 2.3);
-                eye(28.5, 28, 1.7, 2.5, '#141414');
-                eye(35.5, 28, 1.7, 2.5, '#141414');
-                pth('M29 32.2 Q32 34.8 35 32.2', null, K, 1.9);
-                ell(32, 16.5, 17, 10.5, '#16a34a', K, 2.5);
-                ell(32, 14.5, 6.2, 5.5, '#dc2626', K, 1.8);
-                ell(19.5, 17, 4.2, 4.5, '#dc2626', K, 1.7);
-                ell(44.5, 17, 4.2, 4.5, '#dc2626', K, 1.7);
-                rr(16, 20.5, 32, 4.8, 2.4, '#ffffff', K, 2.1);
-                ell(32, 5.5, 3.6, 3.6, '#fde047', K, 1.9);
-                return;
-            }
-            if (id === 'snowman_bowser') {
-                ell(32, 41, 16, 13, '#0284c7', K, 2.4);
-                ell(18, 51, 5.5, 4, '#e2e8f0', K, 2.2);
-                ell(46, 51, 5.5, 4, '#e2e8f0', K, 2.2);
-                ell(32, 43, 12.5, 11, '#ffffff', K, 2.4);
-                ell(32, 42, 2, 2, '#1e293b', null, 0);
-                ell(32, 47.5, 2, 2, '#1e293b', null, 0);
-                ell(16, 40, 4.8, 4.5, '#ffffff', K, 2.2);
-                ell(48, 40, 4.8, 4.5, '#ffffff', K, 2.2);
-                pth('M18 19 L12 12 L21 15 Z M46 19 L52 12 L43 15 Z', '#bae6fd', K, 2.1);
-                ell(32, 25, 12.5, 10.2, '#ffffff', K, 2.4);
-                rr(19, 32, 26, 5.5, 2.8, '#dc2626', K, 2.1);
-                rr(35, 34, 6.5, 11, 2.5, '#dc2626', K, 2);
-                rr(35, 41, 6.5, 2.5, 1, '#facc15', null, 0);
-                pth('M23 19 L30 21.5 M41 19 L34 21.5', null, '#dc2626', 2.8);
-                eye(27.5, 23.2, 2, 2.2, '#ef4444');
-                eye(36.5, 23.2, 2, 2.2, '#ef4444');
-                pth('M31 24.5 L42 26.8 L31 28.8 Z', '#f97316', K, 1.8);
-                pth('M25 29.8 Q32 32.8 39 29.8', null, K, 2);
-                rr(20, 13.5, 24, 3.8, 1.9, '#1e293b', K, 2.1);
-                rr(24, 4.5, 16, 10, 2, '#1e293b', K, 2.1);
-                rr(24, 11, 16, 2.8, 0.8, '#dc2626', null, 0);
-                ell(37, 12, 2, 2, '#22c55e', K, 1.1);
+                drawPlumber({ tall: true, cap: ['#4ade80', '#22c55e', '#15803d'], shirt: ['#4ade80', '#16a34a', '#166534'], overalls: ['#2563eb', '#1e3a8a', '#172554'], boot: ['#92400e', '#6b2f12', '#3b1806'], eye: ['#38bdf8', '#0284c7'], hair: '#3b1806', letter: 'L', letterCol: '#16a34a' });
                 return;
             }
             if (id === 'fire_mario') {
-                rr(18, 49, 11, 8, 4, '#6b2f12', K, 2.3);
-                rr(35, 49, 11, 8, 4, '#6b2f12', K, 2.3);
-                rr(17, 34, 30, 16, 7, '#ffffff', K, 2.3);
-                pth('M22 34 L22 49 Q32 52 42 49 L42 34 L37 34 L37 40 L27 40 L27 34 Z', '#dc2626', K, 2.2);
-                ell(25.5, 42.2, 2.2, 2.2, '#fde047', K, 1.2);
-                ell(38.5, 42.2, 2.2, 2.2, '#fde047', K, 1.2);
-                ell(14.5, 41, 4.8, 4.8, '#ffffff', K, 2.1);
-                ell(49.5, 39, 4.8, 4.8, '#ffffff', K, 2.1);
-                ell(54.5, 31, 4.8, 4.8, '#f97316', K, 1.8);
-                ell(54.5, 31, 2.4, 2.4, '#fde047', null, 0);
-                ell(32, 24, 12.8, 10.8, '#fbbd8c', K, 2.3);
-                eye(28, 22, 2.1, 3, '#2563eb');
-                eye(36, 22, 2.1, 3, '#2563eb');
-                pth('M22 27.5 Q27 24.5 32 27 Q37 24.5 42 27.5 Q39 31 32 30 Q25 31 22 27.5 Z', '#5c2d0c', K, 1.8);
-                ell(32, 25, 4.3, 3.2, '#f4a26e', K, 1.9);
-                pth('M17 17 Q19 5 32 5 Q45 5 47 17 Z', '#ffffff', K, 2.3);
-                ell(32, 10.5, 4.3, 3.6, '#dc2626', K, 1.4);
-                pth('M15 16.5 Q32 13 49 16.5 Q49 19.5 32 18.5 Q15 19.5 15 16.5 Z', '#e2e8f0', K, 2);
+                drawPlumber({ cap: ['#ffffff', '#f1f5f9', '#cbd5e1'], shirt: ['#ffffff', '#f8fafc', '#cbd5e1'], overalls: ['#ef4444', '#dc2626', '#991b1b'], boot: ['#92400e', '#6b2f12', '#3b1806'], eye: ['#38bdf8', '#1d4ed8'], letter: 'M', letterCol: '#dc2626', orb: 'fire' });
                 return;
             }
             if (id === 'ice_luigi') {
-                rr(19, 50, 10.5, 7.5, 3.5, '#6b2f12', K, 2.3);
-                rr(34.5, 50, 10.5, 7.5, 3.5, '#6b2f12', K, 2.3);
-                rr(18, 33, 28, 18, 7, '#38bdf8', K, 2.3);
-                pth('M22.5 33 L22.5 49.5 Q32 52 41.5 49.5 L41.5 33 L37 33 L37 40 L27 40 L27 33 Z', '#1e3a8a', K, 2.2);
-                ell(26, 42.5, 2.1, 2.1, '#bae6fd', K, 1.2);
-                ell(38, 42.5, 2.1, 2.1, '#bae6fd', K, 1.2);
-                ell(15, 41, 4.6, 4.6, '#ffffff', K, 2.1);
-                ell(49, 39, 4.6, 4.6, '#ffffff', K, 2.1);
-                pth('M54 25 L56 29 L60 31 L56 33 L54 37 L52 33 L48 31 L52 29 Z', '#bae6fd', '#0284c7', 1.6);
-                ell(32, 22.5, 11.5, 11.2, '#fbbd8c', K, 2.3);
-                eye(28.2, 20.8, 2, 3, '#0284c7');
-                eye(35.8, 20.8, 2, 3, '#0284c7');
-                pth('M23 26.2 Q28 24 32 26 Q36 24 41 26.2 Q38.5 29.5 32 28.6 Q25.5 29.5 23 26.2 Z', '#4a250a', K, 1.8);
-                ell(32, 23.8, 4, 3.2, '#f4a26e', K, 1.8);
-                pth('M18 15.5 Q20 3.5 32 3.5 Q44 3.5 46 15.5 Z', '#38bdf8', K, 2.3);
-                ell(32, 9.5, 4, 3.4, '#ffffff', K, 1.3);
-                pth('M16 15.5 Q32 12.2 48 15.5 Q48 18.2 32 17.5 Q16 18.2 16 15.5 Z', '#0284c7', K, 2);
+                drawPlumber({ tall: true, cap: ['#7dd3fc', '#38bdf8', '#0284c7'], shirt: ['#bae6fd', '#38bdf8', '#0284c7'], overalls: ['#1d4ed8', '#1e3a8a', '#172554'], boot: ['#475569', '#334155', '#0f172a'], eye: ['#67e8f9', '#0284c7'], hair: '#3b1806', letter: 'L', letterCol: '#0284c7', orb: 'ice' });
+                return;
+            }
+            if (id === 'wario') {
+                drawPlumber({ wide: true, wario: true, cap: ['#fef08a', '#facc15', '#ca8a04'], shirt: ['#fef08a', '#eab308', '#a16207'], overalls: ['#a855f7', '#7e22ce', '#4c1d95'], boot: ['#4ade80', '#16a34a', '#14532d'], eye: ['#94a3b8', '#334155'], hair: '#78350f', letter: 'W', letterCol: '#1d4ed8' });
+                return;
+            }
+            if (id === 'santa_mario') {
+                drawPlumber({ santa: true, cap: ['#f87171', '#dc2626', '#991b1b'], shirt: ['#ef4444', '#dc2626', '#991b1b'], boot: ['#374151', '#1f2937', '#030712'], eye: ['#38bdf8', '#1d4ed8'], hair: '#e2e8f0' });
                 return;
             }
             if (id === 'tanooki_mario') {
-                pth('M43 44 Q58 40 57 50 Q55 57 42 52 Z', '#b45309', K, 2.2);
-                pth('M49 43.5 L47 53 M54 45 L52 54', null, '#451a03', 2.6);
-                rr(18, 50, 11, 7, 3.5, '#78350f', K, 2.2);
-                rr(35, 50, 11, 7, 3.5, '#78350f', K, 2.2);
-                rr(16.5, 33, 31, 18, 8, '#b45309', K, 2.3);
-                ell(32, 43, 8.5, 7, '#fef3c7', K, 1.8);
-                ell(14.5, 41, 4.6, 4.6, '#ffffff', K, 2.1);
-                ell(49.5, 41, 4.6, 4.6, '#ffffff', K, 2.1);
-                pth('M19 13 L17 4.5 L26 9 Z M45 13 L47 4.5 L38 9 Z', '#b45309', K, 2.2);
-                pth('M20 11 L19 6.5 L24 9.5 Z M44 11 L45 6.5 L40 9.5 Z', '#fde68a', null, 0);
-                ell(32, 21.5, 14.2, 12.5, '#b45309', K, 2.4);
-                ell(32, 24.2, 11.2, 9.2, '#fbbd8c', K, 2.1);
-                eye(28, 22.2, 2, 2.8, '#2563eb');
-                eye(36, 22.2, 2, 2.8, '#2563eb');
-                pth('M23 27.5 Q27.5 25 32 27.2 Q36.5 25 41 27.5 Q38.5 30.5 32 29.6 Q25.5 30.5 23 27.5 Z', '#451a03', K, 1.7);
-                ell(32, 25.2, 4, 2.9, '#f4a26e', K, 1.7);
+                pth('M42 44 Q59 38 58 50 Q56 58 41 52 Z', grad(42, 42, 58, 54, [[0, '#d97706'], [1, '#78350f']]), K, 2);
+                pth('M48 43 L46 53 M53.5 44.5 L51.5 54', null, '#451a03', 2.6);
+                glossBoot(17, 50, 12, 8, '#92400e', '#78350f', '#451a03', '#291004');
+                glossBoot(35, 50, 12, 8, '#92400e', '#78350f', '#451a03', '#291004');
+                rr(16, 33.5, 32, 17.5, 8.5, grad(16, 33, 48, 51, [[0, '#d97706'], [0.55, '#b45309'], [1, '#78350f']]), K, 2);
+                ell(32, 43.2, 8.8, 7.2, '#fef3c7', '#92400e', 1.4);
+                cuffedGlove(13.5, 41, 4.6, -1);
+                cuffedGlove(50.5, 41, 4.6, 1);
+                pth('M18.5 13 L16.5 4 L26 9 Z M45.5 13 L47.5 4 L38 9 Z', '#b45309', K, 1.9);
+                pth('M19.8 11 L18.6 6.2 L24 9.5 Z M44.2 11 L45.4 6.2 L40 9.5 Z', '#fde68a', null, 0);
+                ell(32, 21.5, 14.4, 12.6, rgrad(29, 16, 2, 32, 22, 15, [[0, '#d97706'], [0.6, '#b45309'], [1, '#78350f']]), K, 2.1);
+                ell(32, 24.4, 11.2, 9.2, rgrad(30, 22, 1.5, 32, 24, 11, [[0, '#fed7aa'], [0.7, '#fbbd8c'], [1, '#e89b66']]), K, 1.8);
+                hiEye(27.8, 22.4, 2.3, 3.2, '#38bdf8', '#1d4ed8');
+                hiEye(36.2, 22.4, 2.3, 3.2, '#38bdf8', '#1d4ed8');
+                pth('M22.5 27.6 Q27 31.2 32 29.2 Q37 31.2 41.5 27.6 Q38.5 25.2 32 26.2 Q25.5 25.2 22.5 27.6 Z', '#451a03', K, 1.4);
+                ell(32, 25.4, 4.3, 3.1, rgrad(30.8, 24.2, 0.5, 32, 25.4, 4.4, [[0, '#ffedd5'], [1, '#e08b55']]), K, 1.6);
+                return;
+            }
+            if (id === 'yoshi' || id === 'reindeer_yoshi') {
+                var isRein = id === 'reindeer_yoshi';
+                if (isRein) {
+                    pth('M20 14 L12 4 M15 8 L10 8 M17 10 L18 4 M35 14 L43 4 M40 8 L45 8 M38 10 L37 4', null, '#92400e', 2.6);
+                } else {
+                    pth('M18 32 L10.5 27.5 L16.5 23.5 L11.5 18 L18.5 19.5 L16.5 12 L23.5 16 Z', grad(12, 12, 22, 30, [[0, '#f97316'], [1, '#dc2626']]), K, 1.7);
+                }
+                ell(18.2, 39.2, 6.6, 5.4, grad(14, 34, 22, 44, [[0, '#ef4444'], [1, '#b91c1c']]), '#ffffff', 2.2);
+                ell(18.2, 39.2, 6.6, 5.4, null, K, 1.6);
+                var yBody = rgrad(28, 36, 2, 30, 42, 13, [[0, '#86efac'], [0.55, '#4ade80'], [1, '#16a34a']]);
+                ell(30.5, 41.2, 11.2, 10.6, yBody, K, 2);
+                ell(33.5, 42, 6.8, 8.2, '#ffffff', null, 0);
+                if (isRein) {
+                    rr(21, 32, 19, 4.4, 2, '#dc2626', K, 1.4);
+                    ell(32, 36.2, 2.4, 2.4, '#facc15', K, 1.1);
+                }
+                glossBoot(19, 49.5, 11.5, 8.5, isRein ? '#ef4444' : '#fb923c', isRein ? '#dc2626' : '#ea580c', isRein ? '#991b1b' : '#9a3412', '#facc15');
+                glossBoot(33.5, 49.5, 11.5, 8.5, isRein ? '#ef4444' : '#fb923c', isRein ? '#dc2626' : '#ea580c', isRein ? '#991b1b' : '#9a3412', '#facc15');
+                rr(20, 48.2, 8.5, 2.6, 1.2, '#ffffff', K, 1.2);
+                rr(34.5, 48.2, 8.5, 2.6, 1.2, '#ffffff', K, 1.2);
+                ell(27, 19.5, 8.2, 9.2, yBody, K, 2);
+                ell(24.6, 15.2, 3.6, 5.8, '#ffffff', K, 1.7);
+                ell(31, 15.2, 3.6, 5.8, '#ffffff', K, 1.7);
+                ell(25.4, 15.8, 1.9, 3.1, grad(24, 13, 26, 19, [[0, '#38bdf8'], [1, '#0369a1']]), null, 0);
+                ell(31.7, 15.8, 1.9, 3.1, grad(30, 13, 32, 19, [[0, '#38bdf8'], [1, '#0369a1']]), null, 0);
+                ell(25.6, 16, 1, 1.7, K, null, 0);
+                ell(31.9, 16, 1, 1.7, K, null, 0);
+                ell(24.8, 14.3, 0.9, 1, '#ffffff', null, 0);
+                ell(31.1, 14.3, 0.9, 1, '#ffffff', null, 0);
+                ell(41.5, 23.6, 10.6, 8.6, rgrad(39, 19, 1.5, 42, 23.5, 11.5, [[0, '#bbf7d0'], [0.45, '#4ade80'], [1, '#16a34a']]), K, 2);
+                ell(39, 18.8, 3.8, 1.8, 'rgba(255,255,255,0.45)', null, 0, -0.15);
+                if (isRein) {
+                    ell(49.5, 22, 4.4, 4.4, rgrad(48.2, 20.8, 0.6, 49.5, 22, 4.6, [[0, '#fca5a5'], [0.5, '#ef4444'], [1, '#991b1b']]), K, 1.6);
+                    ell(48.3, 20.6, 1.4, 1.1, '#ffffff', null, 0);
+                } else {
+                    ell(43.2, 20, 1.1, 1.7, K, null, 0, -0.2);
+                    ell(46.5, 20.6, 1, 1.5, K, null, 0, 0.2);
+                }
+                ell(27.5, 27, 6.8, 4.4, '#ffffff', null, 0);
+                ell(31.5, 27.6, 2.2, 1.3, 'rgba(244,114,182,0.38)', null, 0);
+                pth('M34 28.6 Q40.5 32.2 47.5 28.5', null, K, 1.7);
+                return;
+            }
+            if (id === 'toad' || id === 'elf_toad') {
+                var isElf = id === 'elf_toad';
+                glossBoot(18, 50, 11, 7.6, isElf ? '#22c55e' : '#92400e', isElf ? '#16a34a' : '#78350f', isElf ? '#14532d' : '#451a03', isElf ? '#fde047' : '#291004');
+                glossBoot(35, 50, 11, 7.6, isElf ? '#22c55e' : '#92400e', isElf ? '#16a34a' : '#78350f', isElf ? '#14532d' : '#451a03', isElf ? '#fde047' : '#291004');
+                rr(20.5, 38, 23, 13.5, 6.2, isElf ? grad(20, 38, 44, 52, [[0, '#22c55e'], [1, '#15803d']]) : '#ffffff', K, 2);
+                if (isElf) {
+                    rr(20.5, 44.5, 23, 3.2, 1, '#dc2626', K, 1.2);
+                    rr(29.5, 43.8, 5, 4.4, 0.8, '#fde047', K, 1.1);
+                } else {
+                    pth('M20.5 37.5 L28.5 37.5 L28.5 48.5 L20.5 48.5 Z M35.5 37.5 L43.5 37.5 L43.5 48.5 L35.5 48.5 Z', grad(20, 37, 44, 49, [[0, '#3b82f6'], [1, '#1d4ed8']]), '#facc15', 1.4);
+                    pth('M20.5 37.5 L28.5 37.5 L28.5 48.5 L20.5 48.5 Z M35.5 37.5 L43.5 37.5 L43.5 48.5 L35.5 48.5 Z', null, K, 1.8);
+                }
+                ell(16, 42.5, 4.2, 4.2, '#fde2c4', K, 1.8);
+                ell(48, 42.5, 4.2, 4.2, '#fde2c4', K, 1.8);
+                ell(32, 31.2, 10.2, 8.4, rgrad(30, 28, 1.5, 32, 31, 10.5, [[0, '#ffedd5'], [0.65, '#fde2c4'], [1, '#f3b98c']]), K, 2);
+                ell(25.2, 33, 2, 1.1, 'rgba(244,114,182,0.35)', null, 0);
+                ell(38.8, 33, 2, 1.1, 'rgba(244,114,182,0.35)', null, 0);
+                hiEye(28.2, 30, 2, 3.2, '#334155', '#0f172a');
+                hiEye(35.8, 30, 2, 3.2, '#334155', '#0f172a');
+                pth('M28.6 34.4 Q32 37.4 35.4 34.4', null, '#b91c1c', 1.8);
+                if (isElf) {
+                    pth('M14 23 Q22 3 32 3 Q42 3 50 23 Z', grad(16, 4, 48, 23, [[0, '#4ade80'], [0.55, '#16a34a'], [1, '#14532d']]), K, 2.1);
+                    ell(32, 4.5, 3.2, 3.2, '#fde047', K, 1.4);
+                    rr(14, 19.5, 36, 5.2, 2.5, '#ffffff', K, 1.7);
+                } else {
+                    ell(32, 17, 19.4, 12.4, rgrad(26, 11, 2, 32, 17, 20, [[0, '#ffffff'], [0.7, '#f8fafc'], [1, '#cbd5e1']]), K, 2.2);
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.ellipse(32, 17, 18.2, 11.2, 0, 0, Math.PI * 2);
+                    ctx.clip();
+                    ell(32, 14.2, 6.4, 6.4, rgrad(30, 12, 1, 32, 14.2, 6.6, [[0, '#f87171'], [1, '#dc2626']]), null, 0);
+                    ell(15, 18, 5.6, 5.6, '#ef4444', null, 0);
+                    ell(49, 18, 5.6, 5.6, '#ef4444', null, 0);
+                    ctx.restore();
+                }
+                return;
+            }
+            if (id === 'peach' || id === 'daisy') {
+                var isD = id === 'daisy';
+                var hairG = isD ? grad(14, 14, 50, 44, [[0, '#d97706'], [0.55, '#b45309'], [1, '#78350f']]) : grad(14, 14, 50, 44, [[0, '#fef08a'], [0.55, '#facc15'], [1, '#ca8a04']]);
+                var dressG = isD ? grad(16, 36, 48, 58, [[0, '#fde047'], [0.55, '#f59e0b'], [1, '#d97706']]) : grad(16, 36, 48, 58, [[0, '#fbcfe8'], [0.55, '#f472b6'], [1, '#db2777']]);
+                pth('M16 18 Q11 32 14.5 44 L49.5 44 Q53 32 48 18 Z', hairG, K, 2);
+                pth('M14 56.5 L21.5 35.5 L42.5 35.5 L50 56.5 Q32 60 14 56.5 Z', dressG, K, 2.1);
+                pth('M18 41.5 Q25.5 47 32 42.5 Q38.5 47 46 41.5', isD ? '#ea580c' : '#ec4899', K, 1.6);
+                ell(17, 42.5, 4.2, 4.2, '#ffffff', K, 1.8);
+                ell(47, 42.5, 4.2, 4.2, '#ffffff', K, 1.8);
+                ell(32, 25, 10.2, 9.6, rgrad(30, 22, 1.5, 32, 25, 10.5, [[0, '#ffedd5'], [0.65, '#fde2c4'], [1, '#f3b98c']]), K, 2);
+                pth('M19.5 22 Q24 11.5 32 13.5 Q40 11.5 44.5 22 Q39 17.5 32 18.8 Q25 17.5 19.5 22 Z', hairG, K, 1.8);
+                pth('M24.5 13.5 L26.8 5.2 L32 9.5 L37.2 5.2 L39.5 13.5 Z', grad(25, 5, 39, 14, [[0, '#fef08a'], [0.5, '#fbbf24'], [1, '#b45309']]), K, 1.8);
+                ell(32, 10.4, 1.8, 1.8, isD ? '#10b981' : '#ef4444', K, 0.9);
+                hiEye(27.8, 25, 2.2, 3.2, isD ? '#38bdf8' : '#60a5fa', isD ? '#0284c7' : '#1d4ed8');
+                hiEye(36.2, 25, 2.2, 3.2, isD ? '#38bdf8' : '#60a5fa', isD ? '#0284c7' : '#1d4ed8');
+                ell(24.5, 27.5, 1.8, 1, 'rgba(244,114,182,0.35)', null, 0);
+                ell(39.5, 27.5, 1.8, 1, 'rgba(244,114,182,0.35)', null, 0);
+                pth('M29.8 30.6 Q32 32.4 34.2 30.6', null, '#ec4899', 1.7);
+                ell(20.8, 27.2, 2.3, 2.3, isD ? '#ffffff' : '#38bdf8', K, 1.3);
+                ell(43.2, 27.2, 2.3, 2.3, isD ? '#ffffff' : '#38bdf8', K, 1.3);
+                ell(32, 38.4, 3, 3.8, isD ? '#10b981' : '#38bdf8', '#fde047', 1.6);
+                return;
+            }
+            if (id === 'bowser') {
+                ell(32, 40.5, 17.2, 13.5, rgrad(32, 36, 4, 32, 41, 18, [[0, '#4ade80'], [0.55, '#16a34a'], [1, '#14532d']]), '#ffffff', 2.4);
+                ell(32, 40.5, 17.2, 13.5, null, K, 1.8);
+                pth('M16 34 L12 29 L19 31 Z M48 34 L52 29 L45 31 Z', '#fef3c7', K, 1.5);
+                var ySkin = grad(22, 35, 42, 56, [[0, '#fef08a'], [0.5, '#facc15'], [1, '#ca8a04']]);
+                rr(19.5, 49.5, 10.5, 8, 3.6, ySkin, K, 1.9);
+                rr(34, 49.5, 10.5, 8, 3.6, ySkin, K, 1.9);
+                pth('M20 56.5 L21.5 58.2 L23 56.5 M25 56.5 L26.5 58.2 L28 56.5 M36 56.5 L37.5 58.2 L39 56.5 M41 56.5 L42.5 58.2 L44 56.5', '#ffffff', K, 1);
+                ell(32, 42.5, 11.4, 10.6, grad(32, 32, 32, 53, [[0, '#fef9c3'], [0.7, '#fde047'], [1, '#eab308']]), K, 1.9);
+                pth('M22.5 38.5 Q32 40.5 41.5 38.5 M22 43.5 Q32 45.5 42 43.5 M24 48.5 Q32 50 40 48.5', null, '#b45309', 1.6);
+                ell(13.8, 40.5, 5.2, 5.2, ySkin, K, 1.9);
+                ell(50.2, 40.5, 5.2, 5.2, ySkin, K, 1.9);
+                rr(11.5, 36.5, 7, 3.2, 1.2, '#1f2937', K, 1.3);
+                rr(45.5, 36.5, 7, 3.2, 1.2, '#1f2937', K, 1.3);
+                ell(15, 38.1, 1.2, 1.2, '#f8fafc', null, 0);
+                ell(49, 38.1, 1.2, 1.2, '#f8fafc', null, 0);
+                pth('M18 16 Q11 12 11 5.5 Q17 9 23.5 12.5 Z', grad(11, 6, 22, 16, [[0, '#ffffff'], [0.6, '#fef3c7'], [1, '#d97706']]), K, 1.8);
+                pth('M46 16 Q53 12 53 5.5 Q47 9 40.5 12.5 Z', grad(53, 6, 42, 16, [[0, '#ffffff'], [0.6, '#fef3c7'], [1, '#d97706']]), K, 1.8);
+                pth('M22 14 Q26 3 32 7 Q38 3 42 14 Q36 11 32 13 Q28 11 22 14 Z', grad(32, 4, 32, 14, [[0, '#f97316'], [1, '#b91c1c']]), K, 1.8);
+                ell(32, 22, 13.2, 10, rgrad(29, 18, 2, 32, 22, 13, [[0, '#86efac'], [0.55, '#22c55e'], [1, '#15803d']]), K, 2);
+                ell(32, 27.6, 11.8, 6.4, grad(32, 21, 32, 34, [[0, '#fef08a'], [0.65, '#facc15'], [1, '#ca8a04']]), K, 1.9);
+                ell(28.5, 25.2, 1.1, 1.3, K, null, 0);
+                ell(35.5, 25.2, 1.1, 1.3, K, null, 0);
+                hiEye(26.6, 20.2, 2.5, 2.8, '#fb923c', '#b91c1c');
+                hiEye(37.4, 20.2, 2.5, 2.8, '#fb923c', '#b91c1c');
+                pth('M22.5 16.2 Q26.5 16.5 30.5 19.2 M41.5 16.2 Q37.5 16.5 33.5 19.2', null, '#dc2626', 2.6);
+                pth('M23.5 29.8 Q32 33.4 40.5 29.8', null, K, 1.7);
+                pth('M25 29.8 L27.3 34.4 L29.6 30.2 Z M34.4 30.2 L36.7 34.4 L39 29.8 Z', '#ffffff', K, 1.2);
+                return;
+            }
+            if (id === 'snowman_bowser') {
+                ell(32, 44.5, 16, 13.5, rgrad(28, 39, 2, 32, 44.5, 16.5, [[0, '#ffffff'], [0.65, '#f1f5f9'], [1, '#cbd5e1']]), K, 2.1);
+                ell(32, 41, 2.2, 2.2, '#1e293b', null, 0);
+                ell(32, 47.5, 2.2, 2.2, '#1e293b', null, 0);
+                pth('M16 42 L7 36 M48 42 L57 36', null, '#78350f', 2.8);
+                ell(32, 24.5, 11.8, 10.5, rgrad(29, 20, 1.5, 32, 24.5, 12, [[0, '#ffffff'], [0.7, '#f8fafc'], [1, '#cbd5e1']]), K, 2);
+                rr(20, 31.5, 24, 5.2, 2.4, grad(20, 31, 44, 37, [[0, '#ef4444'], [1, '#b91c1c']]), K, 1.6);
+                rr(36, 35, 5.4, 9.5, 1.8, '#dc2626', K, 1.5);
+                hiEye(27.5, 23, 2, 2.4, '#38bdf8', '#0284c7');
+                hiEye(36.5, 23, 2, 2.4, '#38bdf8', '#0284c7');
+                pth('M31 25.5 L41 27.5 L31 29.5 Z', grad(31, 25, 41, 29, [[0, '#fb923c'], [1, '#ea580c']]), K, 1.5);
+                rr(21, 5.5, 22, 10.5, 2, grad(21, 5, 43, 16, [[0, '#334155'], [1, '#0f172a']]), K, 1.9);
+                rr(21, 12.2, 22, 3.2, 0.8, '#dc2626', null, 0);
+                rr(16, 14.5, 32, 3.6, 1.8, '#1e293b', K, 1.8);
                 return;
             }
             if (id === 'bowser_jr') {
-                pth('M28 8 Q32 1 38 4 Q35 9 34 11 Z', '#dc2626', K, 2);
-                ell(32, 19, 10.5, 8.8, '#fde047', K, 2.2);
-                pth('M20 16 L15 11 L22 13 Z M44 16 L49 11 L42 13 Z', '#fef3c7', K, 1.9);
-                ell(32, 21.5, 9, 5.5, '#bbf7d0', K, 1.8);
-                eye(28.5, 17.5, 1.7, 2.2, '#dc2626');
-                eye(35.5, 17.5, 1.7, 2.2, '#dc2626');
-                ell(32, 20.5, 7.5, 4.2, '#fde68a', K, 1.7);
-                pth('M21 26 L43 26 L39 36 L32 39 L25 36 Z', '#ffffff', K, 2);
-                pth('M25 29 L28 33 L31 29 L34 33 L37 29 L39 32', null, '#dc2626', 1.8);
-                pth('M13 33 Q14 53 32 53 Q50 53 51 33 Z', '#f8fafc', K, 2.4);
-                rr(12, 31, 40, 5, 2.5, '#22c55e', K, 2.1);
-                eye(25, 41, 2.1, 2.4, '#1e293b');
-                eye(39, 41, 2.1, 2.4, '#1e293b');
-                ell(32, 43.5, 3.2, 3, '#ef4444', K, 1.6);
-                pth('M23 46.5 Q32 51.5 41 46.5', null, '#dc2626', 2.2);
-                rr(29, 53, 6, 3.5, 1.2, '#f59e0b', K, 1.8);
-                rr(21, 56, 22, 3, 1.5, '#38bdf8', K, 1.7);
+                pth('M28 8 Q32 0.8 39 4 Q35.5 9 34 11.2 Z', grad(28, 2, 39, 11, [[0, '#f97316'], [1, '#dc2626']]), K, 1.8);
+                ell(32, 19, 10.8, 9, rgrad(29, 16, 1.5, 32, 19, 11, [[0, '#fef08a'], [0.6, '#fde047'], [1, '#ca8a04']]), K, 2);
+                pth('M20 16 L14.5 10.5 L22 13 Z M44 16 L49.5 10.5 L42 13 Z', '#fef3c7', K, 1.7);
+                ell(32, 21.5, 9, 5.5, '#bbf7d0', K, 1.6);
+                hiEye(28.2, 17.4, 2, 2.5, '#fb923c', '#b91c1c');
+                hiEye(35.8, 17.4, 2, 2.5, '#fb923c', '#b91c1c');
+                ell(32, 20.6, 7.6, 4.2, '#fde68a', K, 1.5);
+                pth('M20.5 26 L43.5 26 L39.5 36.5 L32 39.5 L24.5 36.5 Z', '#ffffff', K, 1.8);
+                pth('M24.5 29 L28 33.2 L31.5 29 L35 33.2 L38.5 29', null, '#dc2626', 1.8);
+                pth('M12.5 33 Q13.5 53.5 32 53.5 Q50.5 53.5 51.5 33 Z', grad(14, 33, 50, 53, [[0, '#ffffff'], [0.65, '#f1f5f9'], [1, '#cbd5e1']]), K, 2.2);
+                rr(11.5, 30.8, 41, 5.2, 2.6, grad(12, 31, 52, 36, [[0, '#4ade80'], [1, '#16a34a']]), K, 1.9);
+                hiEye(24.5, 41, 2.2, 2.6, '#334155', '#0f172a');
+                hiEye(39.5, 41, 2.2, 2.6, '#334155', '#0f172a');
+                ell(32, 43.6, 3.4, 3.1, rgrad(31, 42.5, 0.5, 32, 43.6, 3.5, [[0, '#fca5a5'], [1, '#dc2626']]), K, 1.5);
+                pth('M22.5 46.8 Q32 52 41.5 46.8', null, '#dc2626', 2.2);
+                rr(29, 53.2, 6, 3.5, 1.2, '#f59e0b', K, 1.6);
+                rr(20, 56.2, 24, 3, 1.5, '#38bdf8', K, 1.5);
+                return;
+            }
+            if (id === 'dk') {
+                var furG = grad(16, 16, 48, 56, [[0, '#92400e'], [0.55, '#78350f'], [1, '#451a03']]);
+                glossBoot(17, 49.5, 12, 8, '#92400e', '#78350f', '#451a03', '#291004');
+                glossBoot(35, 49.5, 12, 8, '#92400e', '#78350f', '#451a03', '#291004');
+                ell(14.2, 40, 6.4, 9.4, furG, K, 2, 0.2);
+                ell(49.8, 40, 6.4, 9.4, furG, K, 2, -0.2);
+                ell(32, 40, 14, 12.2, furG, K, 2.1);
+                ell(32, 40.6, 9.6, 8.6, rgrad(30, 38, 1.5, 32, 41, 10, [[0, '#fed7aa'], [0.65, '#fbbd8c'], [1, '#d98c54']]), K, 1.4);
+                pth('M28 33 L36 33 L34.5 47.5 L32 51.5 L29.5 47.5 Z', grad(28, 33, 36, 51, [[0, '#ef4444'], [1, '#b91c1c']]), K, 1.6);
+                txt('DK', 32, 43.2, 5.2, '#fde047');
+                ell(19, 22, 3.6, 4.2, '#fbbd8c', K, 1.6);
+                ell(45, 22, 3.6, 4.2, '#fbbd8c', K, 1.6);
+                ell(32, 22, 12.8, 11.4, furG, K, 2.1);
+                pth('M27 11.5 Q32 4 37.5 11.5 Q35 9 32 10.5 Q29 9 27 11.5 Z', '#78350f', K, 1.7);
+                ell(32, 25.5, 10.4, 6.8, '#fbbd8c', K, 1.6);
+                rr(21, 16.5, 22, 4.4, 2, '#451a03', K, 1.5);
+                hiEye(27.5, 20.8, 2.2, 2.5, '#78350f', '#18181b');
+                hiEye(36.5, 20.8, 2.2, 2.5, '#78350f', '#18181b');
+                ell(29.8, 25, 1, 1.2, K, null, 0);
+                ell(34.2, 25, 1, 1.2, K, null, 0);
+                pth('M25 28.6 Q32 32.8 39 28.6', '#ffffff', K, 1.5);
                 return;
             }
             if (id === 'eggman') {
-                rr(20, 25, 24, 12, 5, '#dc2626', K, 2.2);
-                rr(29, 25, 6, 11, 1.5, '#facc15', K, 1.6);
-                ell(32, 17.5, 10.2, 9.2, '#fed7aa', K, 2.2);
-                pth('M12 20 Q23 16 32 20 Q41 16 52 20 Q48 26 39 24 Q32 22 25 24 Q16 26 12 20 Z', '#9a3412', K, 2);
-                ell(28, 15.2, 3.4, 2.6, '#38bdf8', K, 1.7);
-                ell(36, 15.2, 3.4, 2.6, '#38bdf8', K, 1.7);
-                ell(32, 18.2, 3.2, 2.6, '#fb7185', K, 1.6);
-                pth('M11 33 Q12 53 32 53 Q52 53 53 33 Z', '#64748b', K, 2.4);
-                rr(11, 31.5, 42, 4.8, 2.4, '#facc15', K, 2);
-                ell(32, 43, 8, 5.5, '#1e293b', K, 1.9);
-                ell(32, 43, 4.5, 3, '#ef4444', null, 0);
-                ell(24, 55.5, 5.5, 2.5, '#38bdf8', K, 1.5);
-                ell(40, 55.5, 5.5, 2.5, '#38bdf8', K, 1.5);
+                rr(19.5, 25, 25, 12, 5, grad(20, 25, 44, 37, [[0, '#ef4444'], [1, '#b91c1c']]), K, 2);
+                rr(29, 25, 6, 11, 1.5, '#facc15', K, 1.5);
+                ell(32, 17.5, 10.4, 9.4, rgrad(29, 14, 1.5, 32, 17.5, 10.5, [[0, '#ffedd5'], [0.65, '#fed7aa'], [1, '#e89b66']]), K, 2);
+                pth('M11 20 Q22 15.5 32 20 Q42 15.5 53 20 Q48.5 26.5 39 24.2 Q32 22 25 24.2 Q15.5 26.5 11 20 Z', grad(12, 18, 52, 25, [[0, '#c2410c'], [1, '#7c2d12']]), K, 1.8);
+                ell(27.8, 15.2, 3.6, 2.7, grad(24, 13, 31, 18, [[0, '#7dd3fc'], [1, '#0284c7']]), K, 1.6);
+                ell(36.2, 15.2, 3.6, 2.7, grad(33, 13, 40, 18, [[0, '#7dd3fc'], [1, '#0284c7']]), K, 1.6);
+                ell(26.8, 14.4, 1.1, 0.7, '#ffffff', null, 0);
+                ell(35.2, 14.4, 1.1, 0.7, '#ffffff', null, 0);
+                ell(32, 18.2, 3.4, 2.8, rgrad(31, 17.2, 0.5, 32, 18.2, 3.5, [[0, '#fda4af'], [1, '#e11d48']]), K, 1.5);
+                pth('M10.5 33 Q11.5 53.5 32 53.5 Q52.5 53.5 53.5 33 Z', grad(12, 33, 52, 53, [[0, '#94a3b8'], [0.55, '#64748b'], [1, '#334155']]), K, 2.2);
+                rr(10.5, 31.2, 43, 5, 2.4, grad(11, 31, 53, 36, [[0, '#fef08a'], [1, '#ca8a04']]), K, 1.9);
+                ell(32, 43.2, 8.2, 5.6, '#1e293b', '#94a3b8', 1.6);
+                ell(32, 43.2, 4.6, 3.2, rgrad(31, 42, 0.6, 32, 43.2, 4.8, [[0, '#fca5a5'], [0.5, '#ef4444'], [1, '#991b1b']]), null, 0);
+                ell(23.5, 55.8, 5.6, 2.5, '#38bdf8', K, 1.4);
+                ell(40.5, 55.8, 5.6, 2.5, '#38bdf8', K, 1.4);
+                return;
+            }
+            if (id === 'sonic') {
+                drawSpeedster({ fur: ['#60a5fa', '#2563eb', '#1e3a8a'], shoe: ['#ef4444', '#dc2626', '#991b1b'], eye: ['#4ade80', '#15803d'], belly: '#fed7aa', joinedEyes: true, smirk: true, backPath: 'M18 25 L5 20 L18 16 L8 9 L25 12 L32 4 L40 12 L56 9 L46 16 L59 20 L46 25 Z', quillHighlight: 'M11 10.5 L23 13 M53 10.5 L41 13' });
                 return;
             }
             if (id === 'super_sonic') {
-                pth('M18 24 L6 16 L19 15 L10 6 L26 10 L32 2 L38 10 L54 6 L45 15 L58 16 L46 24 Z', '#fde047', K, 2.2);
-                rr(19, 50, 11, 7, 3.5, '#dc2626', K, 2.2);
-                rr(34, 50, 11, 7, 3.5, '#dc2626', K, 2.2);
-                rr(21, 52, 7, 2.2, 1, '#ffffff', null, 0);
-                rr(36, 52, 7, 2.2, 1, '#ffffff', null, 0);
-                ell(32, 41, 8.5, 9, '#facc15', K, 2.2);
-                ell(32, 41.5, 5.2, 6, '#fed7aa', K, 1.6);
-                ell(17, 40, 4.4, 4.4, '#ffffff', K, 2);
-                ell(47, 40, 4.4, 4.4, '#ffffff', K, 2);
-                ell(32, 22.5, 11.8, 10.5, '#fde047', K, 2.3);
-                ell(28.5, 22, 3.3, 4.5, '#ffffff', K, 1.6);
-                ell(35.5, 22, 3.3, 4.5, '#ffffff', K, 1.6);
-                eye(29, 22.5, 1.9, 2.7, '#dc2626');
-                eye(35, 22.5, 1.9, 2.7, '#dc2626');
-                ell(32, 28, 8.8, 4.5, '#fed7aa', K, 1.9);
-                ell(32, 26.2, 1.8, 1.2, K, null, 0);
+                drawSpeedster({ aura: 'rgba(253,224,71,0.34)', fur: ['#fef9c3', '#fde047', '#eab308'], shoe: ['#ef4444', '#dc2626', '#991b1b'], eye: ['#f87171', '#991b1b'], belly: '#fed7aa', joinedEyes: true, fierceBrow: true, smirk: true, backPath: 'M18 25 L4 18 L17 15 L7 5 L24 10 L32 1 L40 10 L57 5 L47 15 L60 18 L46 25 Z', quillHighlight: 'M10 7.5 L23 11.5 M32 3.5 L36 10.5 M54 7.5 L41 11.5' });
+                return;
+            }
+            if (id === 'shadow') {
+                drawSpeedster({ fur: ['#475569', '#1e293b', '#09090b'], shoe: ['#ef4444', '#dc2626', '#111827'], shoeStrap: '#facc15', eye: ['#f87171', '#b91c1c'], chestFur: '#ffffff', joinedEyes: true, fierceBrow: true, backPath: 'M18 25 L4 18 L17 15 L7 6 L24 10 L32 2 L40 10 L57 6 L47 15 L60 18 L46 25 Z', stripePath: 'M10 8 L22 12 L19 15 L7 11 Z M54 8 L42 12 L45 15 L57 11 Z M29 5 L35 5 L34 11 L30 11 Z', stripeCol: '#ef4444' });
                 return;
             }
             if (id === 'silver') {
-                pth('M18 23 L7 17 L19 14 L13 4 L27 10 L32 1.5 L37 10 L51 4 L45 14 L57 17 L46 23 Z', '#e2e8f0', K, 2.2);
-                rr(19, 50, 11, 7, 3.5, '#1e293b', K, 2.2);
-                rr(34, 50, 11, 7, 3.5, '#1e293b', K, 2.2);
-                rr(20, 48, 9, 3, 1.2, '#22d3ee', K, 1.5);
-                rr(35, 48, 9, 3, 1.2, '#22d3ee', K, 1.5);
-                ell(32, 41, 8.5, 9, '#cbd5e1', K, 2.2);
-                pth('M24 34 Q32 41 40 34 Q38 44 32 45 Q26 44 24 34 Z', '#ffffff', K, 1.7);
-                ell(16.5, 40, 4.6, 4.6, '#ffffff', K, 2);
-                ell(47.5, 40, 4.6, 4.6, '#ffffff', K, 2);
-                ell(16.5, 40, 2.2, 2.2, '#22d3ee', null, 0);
-                ell(47.5, 40, 2.2, 2.2, '#22d3ee', null, 0);
-                ell(32, 23, 11.5, 10.2, '#e2e8f0', K, 2.3);
-                ell(28.2, 22.2, 3.2, 4.2, '#ffffff', K, 1.5);
-                ell(35.8, 22.2, 3.2, 4.2, '#ffffff', K, 1.5);
-                eye(28.8, 22.6, 1.8, 2.6, '#f59e0b');
-                eye(35.2, 22.6, 1.8, 2.6, '#f59e0b');
-                ell(32, 28.2, 8.4, 4.3, '#fed7aa', K, 1.8);
-                ell(32, 26.5, 1.6, 1.1, K, null, 0);
+                drawSpeedster({ aura: 'rgba(34,211,238,0.28)', fur: ['#f8fafc', '#cbd5e1', '#64748b'], shoe: ['#334155', '#1e293b', '#0f172a'], shoeStrap: '#22d3ee', buckle: '#22d3ee', gloveAccent: '#22d3ee', eye: ['#fde047', '#d97706'], chestFur: '#ffffff', joinedEyes: true, backPath: 'M18 24 L6 18 L18 14 L11 4 L26 10 L32 1 L38 10 L53 4 L46 14 L58 18 L46 24 Z', quillHighlight: 'M14 6.5 L25 11 M50 6.5 L39 11' });
+                return;
+            }
+            if (id === 'tails') {
+                pth('M12 46 Q4 35 16 34 Q22 39 22 47 Z M52 46 Q60 35 48 34 Q42 39 42 47 Z', grad(8, 34, 56, 48, [[0, '#fde047'], [0.6, '#f59e0b'], [1, '#d97706']]), K, 1.8);
+                pth('M10 38 Q8 34 14 35 Z M54 38 Q56 34 50 35 Z', '#ffffff', null, 0);
+                drawSpeedster({ fur: ['#fde047', '#f59e0b', '#d97706'], shoe: ['#ef4444', '#dc2626', '#991b1b'], eye: ['#60a5fa', '#1d4ed8'], chestFur: '#ffffff', muzzle: ['#ffffff', '#f1f5f9'], innerEar: '#ffffff', backPath: 'M20 26 L14 29 L20 31 M44 26 L50 29 L44 31' });
+                return;
+            }
+            if (id === 'knuckles') {
+                drawSpeedster({ fur: ['#f87171', '#dc2626', '#991b1b'], shoe: ['#ef4444', '#16a34a', '#15803d'], shoeStrap: '#facc15', eye: ['#c084fc', '#6b21a8'], chestFur: '#ffffff', joinedEyes: true, fierceBrow: true, ears: false, backPath: 'M14 18 Q10 28 14 36 L22 32 L22 18 Z M50 18 Q54 28 50 36 L42 32 L42 18 Z' });
+                return;
+            }
+            if (id === 'amy') {
+                drawSpeedster({ fur: ['#fbcfe8', '#f472b6', '#db2777'], dress: ['#ef4444', '#b91c1c'], dressTrim: '#ffffff', shoe: ['#ef4444', '#dc2626', '#991b1b'], eye: ['#4ade80', '#15803d'], headBand: '#dc2626', backPath: 'M16 20 Q12 29 17 34 L22 28 Z M48 20 Q52 29 47 34 L42 28 Z' });
+                return;
+            }
+            if (id === 'cream') {
+                pth('M18 16 Q10 26 14 38 Q19 36 22 22 Z M46 16 Q54 26 50 38 Q45 36 42 22 Z', grad(12, 16, 52, 38, [[0, '#fef3c7'], [1, '#f59e0b']]), K, 1.8);
+                drawSpeedster({ fur: ['#fef9c3', '#fde68a', '#f59e0b'], dress: ['#fb923c', '#ea580c'], dressTrim: '#ffffff', shoe: ['#fb923c', '#ea580c', '#9a3412'], eye: ['#fbbf24', '#92400e'], ears: false, muzzle: ['#ffffff', '#fef3c7'] });
+                return;
+            }
+            if (id === 'rouge') {
+                pth('M22 34 L4 24 L8 38 L22 42 Z M42 34 L60 24 L56 38 L42 42 Z', grad(6, 24, 58, 42, [[0, '#334155'], [1, '#0f172a']]), K, 1.8);
+                drawSpeedster({ fur: ['#ffffff', '#f1f5f9', '#cbd5e1'], dress: ['#334155', '#0f172a'], dressTrim: '#f472b6', shoe: ['#f472b6', '#db2777', '#831843'], eye: ['#38bdf8', '#0284c7'], innerEar: '#f472b6', smirk: true });
                 return;
             }
             if (id === 'blaze') {
-                pth('M32 10 Q38 1 45 5 Q41 11 37 13 Z', '#a855f7', K, 2);
-                pth('M19 15 L17 6 L26 12 Z M45 15 L47 6 L38 12 Z', '#a855f7', K, 2.1);
-                rr(20, 50, 10, 7, 3.2, '#db2777', K, 2.1);
-                rr(34, 50, 10, 7, 3.2, '#db2777', K, 2.1);
-                pth('M21 33 L43 33 L46 49 L35 46 L32 50 L29 46 L18 49 Z', '#7e22ce', K, 2.2);
-                rr(20, 32, 24, 4.2, 2, '#ffffff', K, 1.8);
-                ell(16.5, 40.5, 4.3, 4.3, '#ffffff', K, 2);
-                ell(47.5, 40.5, 4.3, 4.3, '#ffffff', K, 2);
-                ell(32, 23, 11.4, 10, '#c084fc', K, 2.3);
-                ell(32, 16.5, 2, 2.6, '#ef4444', K, 1.3);
-                ell(28, 22.5, 3.2, 3.8, '#fef08a', K, 1.5);
-                ell(36, 22.5, 3.2, 3.8, '#fef08a', K, 1.5);
-                eye(28.4, 22.8, 1.7, 2.4, '#d97706');
-                eye(35.6, 22.8, 1.7, 2.4, '#d97706');
-                ell(32, 28, 7.8, 4, '#ffffff', K, 1.7);
-                ell(32, 26.4, 1.5, 1, K, null, 0);
+                drawSpeedster({ fur: ['#e9d5ff', '#c084fc', '#7e22ce'], dress: ['#9333ea', '#581c87'], dressTrim: '#ffffff', shoe: ['#f472b6', '#db2777', '#831843'], eye: ['#fde047', '#d97706'], eyeWhite: '#fef9c3', gem: '#ef4444', muzzle: ['#ffffff', '#f1f5f9'], backPath: 'M32 10 Q38 1 46 5 Q41 11 37 13 Z' });
                 return;
             }
             if (id === 'mc_steve') {
-                rr(23, 44, 8, 13, 1, '#2c3e99', K, 2);
-                rr(33, 44, 8, 13, 1, '#2c3e99', K, 2);
-                rr(23, 53, 8, 4, 0.5, '#4b5563', K, 1.6);
-                rr(33, 53, 8, 4, 0.5, '#4b5563', K, 1.6);
-                rr(14, 28, 8, 15, 1, '#d49a6a', K, 2);
-                rr(14, 28, 8, 6, 0.5, '#00a6b4', K, 1.8);
-                rr(42, 28, 8, 15, 1, '#d49a6a', K, 2);
-                rr(42, 28, 8, 6, 0.5, '#00a6b4', K, 1.8);
-                rr(22, 28, 20, 17, 1, '#00a6b4', K, 2.2);
-                rr(20, 8, 24, 20, 1, '#d49a6a', K, 2.2);
-                rr(20, 8, 24, 6, 0.5, '#5c3818', K, 1.8);
-                rr(20, 13, 4, 4, 0.5, '#5c3818', null, 0);
-                rr(40, 13, 4, 4, 0.5, '#5c3818', null, 0);
-                rr(23, 17, 3.5, 3, 0.4, '#ffffff', null, 0);
-                rr(26.5, 17, 3.5, 3, 0.4, '#3b49b8', null, 0);
-                rr(34, 17, 3.5, 3, 0.4, '#3b49b8', null, 0);
-                rr(37.5, 17, 3.5, 3, 0.4, '#ffffff', null, 0);
-                rr(29, 20.5, 6, 2.5, 0.4, '#a66b43', null, 0);
-                rr(26, 23, 12, 4.2, 0.4, '#5c3818', null, 0);
-                rr(28.5, 23, 7, 2.2, 0.3, '#d49a6a', null, 0);
-                pth('M46 35 L56 23', null, '#7c4a21', 3);
-                pth('M48 18 L57 20 L59 29', null, '#22d3ee', 3.4);
+                bevelBox(21.5, 44.5, 8.2, 12.5, '#2b3d96', '#3b52b8', '#1c2866', 2.6);
+                bevelBox(31.3, 44.5, 8.2, 12.5, '#2b3d96', '#3b52b8', '#1c2866', 2.6);
+                rr(21.5, 53.2, 8.2, 3.8, 0.4, '#4b5563', K, 1.4);
+                rr(31.3, 53.2, 8.2, 3.8, 0.4, '#4b5563', K, 1.4);
+                bevelBox(12.5, 28.5, 7.6, 15, '#d49a6a', '#e6b285', '#a67247', 2.4);
+                rr(12.5, 28.5, 7.6, 6.2, 0.4, '#00a6b4', K, 1.4);
+                bevelBox(20.8, 28.5, 19.4, 16.5, '#00a6b4', '#22cad8', '#007380', 3);
+                rr(22.5, 30, 5, 3, 0.3, 'rgba(255,255,255,0.16)', null, 0);
+                rr(33, 39, 5, 4, 0.3, 'rgba(0,0,0,0.15)', null, 0);
+                rr(29, 41.5, 9, 3.4, 0.3, '#2b3d96', null, 0);
+                bevelBox(40.8, 28.5, 7.6, 15, '#d49a6a', '#e6b285', '#a67247', 2.4);
+                rr(40.8, 28.5, 7.6, 6.2, 0.4, '#00a6b4', K, 1.4);
+                bevelBox(19.5, 9, 22, 19, '#d49a6a', '#7c4c23', '#a67247', 3.4);
+                rr(19.5, 9, 22, 5.5, 0.3, '#5c3818', K, 1.4);
+                rr(21, 10, 4, 2.5, 0.2, '#734822', null, 0);
+                rr(33, 10.5, 5, 2.2, 0.2, '#45280f', null, 0);
+                rr(19.5, 14, 3.6, 3.6, 0.2, '#5c3818', null, 0);
+                rr(37.9, 14, 3.6, 3.6, 0.2, '#5c3818', null, 0);
+                rr(22.2, 18, 3.2, 2.8, 0.3, '#ffffff', null, 0);
+                rr(25.4, 18, 3.2, 2.8, 0.3, '#3b49b8', null, 0);
+                rr(32.4, 18, 3.2, 2.8, 0.3, '#3b49b8', null, 0);
+                rr(35.6, 18, 3.2, 2.8, 0.3, '#ffffff', null, 0);
+                rr(28.2, 21.2, 4.6, 2.4, 0.3, '#a66b43', null, 0);
+                rr(25.5, 23.6, 10, 4, 0.3, '#5c3818', null, 0);
+                rr(27.8, 23.6, 5.4, 2.1, 0.2, '#c7895c', null, 0);
+                pth('M46 37 L55 24', null, '#6b3e1b', 3.2);
+                pth('M46 37 L55 24', null, '#9c5f2c', 1.2);
+                pth('M47.5 18.5 L56.5 21 L59 30.5', null, K, 5.4);
+                pth('M47.5 18.5 L56.5 21 L59 30.5', null, '#22d3ee', 3.4);
+                pth('M49 19.2 L55.5 21.2', null, '#cffafe', 1.3);
+                ell(56.5, 17, 1.3, 1.3, '#ffffff', null, 0);
                 return;
             }
             if (id === 'mc_creeper') {
-                rr(19, 46, 11, 11, 1, '#4ca634', K, 2);
-                rr(34, 46, 11, 11, 1, '#4ca634', K, 2);
-                rr(19, 53, 11, 4, 0.5, '#1f2937', K, 1.5);
-                rr(34, 53, 11, 4, 0.5, '#1f2937', K, 1.5);
-                rr(23, 28, 18, 20, 1, '#4ca634', K, 2.2);
-                rr(25, 31, 4, 4, 0.4, '#76d658', null, 0);
-                rr(35, 37, 4, 5, 0.4, '#2d6e1e', null, 0);
-                rr(26, 40, 5, 4, 0.4, '#76d658', null, 0);
-                rr(19, 7, 26, 22, 1, '#4ca634', K, 2.3);
-                rr(21, 9, 4, 4, 0.4, '#76d658', null, 0);
-                rr(39, 10, 4, 4, 0.4, '#2d6e1e', null, 0);
-                rr(23, 13, 6, 5.5, 0.4, K, null, 0);
-                rr(35, 13, 6, 5.5, 0.4, K, null, 0);
-                rr(29, 18.5, 6, 4, 0.4, K, null, 0);
-                rr(26, 20.5, 12, 4, 0.4, K, null, 0);
-                rr(26, 23.5, 3.5, 3.5, 0.4, K, null, 0);
-                rr(34.5, 23.5, 3.5, 3.5, 0.4, K, null, 0);
+                bevelBox(18, 46.5, 11.2, 10.5, '#4ca634', '#76d658', '#2d6e1e', 2.8);
+                bevelBox(32.8, 46.5, 11.2, 10.5, '#4ca634', '#76d658', '#2d6e1e', 2.8);
+                rr(18.5, 53.5, 3, 3.2, 0.3, '#1f2937', null, 0);
+                rr(23, 53.5, 3, 3.2, 0.3, '#1f2937', null, 0);
+                rr(33.5, 53.5, 3, 3.2, 0.3, '#1f2937', null, 0);
+                rr(38, 53.5, 3, 3.2, 0.3, '#1f2937', null, 0);
+                bevelBox(22, 28, 17.5, 19.5, '#4ca634', '#76d658', '#2d6e1e', 3.2);
+                var bp = [[24,30,'#76d658'],[29,33,'#2d6e1e'],[34,30,'#8ae86c'],[25,38,'#3b8c27'],[32,40,'#76d658'],[27,43,'#2d6e1e'],[35,43,'#5ec443']];
+                for (var bi = 0; bi < bp.length; bi++) rr(bp[bi][0], bp[bi][1], 3.2, 3.2, 0.2, bp[bi][2], null, 0);
+                bevelBox(18.5, 7.5, 24.5, 21, '#4ca634', '#86e266', '#2d6e1e', 3.8);
+                var hp = [[20,9,'#86e266'],[26,8.5,'#3a8526'],[34,9,'#76d658'],[39,10.5,'#2d6e1e'],[20,23,'#3a8526'],[38.5,24,'#76d658'],[30,11,'#a7f084']];
+                for (var hi = 0; hi < hp.length; hi++) rr(hp[hi][0], hp[hi][1], 3.3, 3.3, 0.2, hp[hi][2], null, 0);
+                rr(22, 13, 5.8, 5.4, 0.3, '#0f172a', null, 0);
+                rr(33.8, 13, 5.8, 5.4, 0.3, '#0f172a', null, 0);
+                rr(22.6, 13.6, 1.4, 1.4, 0.2, '#334155', null, 0);
+                rr(34.4, 13.6, 1.4, 1.4, 0.2, '#334155', null, 0);
+                rr(27.8, 18.4, 6, 3.8, 0.3, '#0f172a', null, 0);
+                rr(25, 20.6, 11.6, 3.6, 0.3, '#0f172a', null, 0);
+                rr(25, 23.6, 3.4, 3.4, 0.3, '#0f172a', null, 0);
+                rr(33.2, 23.6, 3.4, 3.4, 0.3, '#0f172a', null, 0);
                 return;
             }
             if (id === 'mc_alex') {
-                rr(23, 44, 8, 13, 1, '#7c4a21', K, 2);
-                rr(33, 44, 8, 13, 1, '#7c4a21', K, 2);
-                rr(23, 53, 8, 4, 0.5, '#4b5563', K, 1.6);
-                rr(33, 53, 8, 4, 0.5, '#4b5563', K, 1.6);
-                rr(15, 28, 7, 15, 1, '#f0c29c', K, 2);
-                rr(15, 28, 7, 6, 0.5, '#65a30d', K, 1.8);
-                rr(42, 28, 7, 15, 1, '#f0c29c', K, 2);
-                rr(42, 28, 7, 6, 0.5, '#65a30d', K, 1.8);
-                rr(22, 28, 20, 17, 1, '#65a30d', K, 2.2);
-                rr(28, 30, 8, 3, 0.4, '#a3e635', null, 0);
-                rr(22, 41, 20, 3.5, 0.4, '#5c3818', K, 1.4);
-                rr(20, 8, 24, 20, 1, '#f0c29c', K, 2.2);
-                rr(20, 8, 24, 6, 0.5, '#d96b27', K, 1.8);
-                rr(20, 13, 6, 15, 0.5, '#d96b27', K, 1.5);
-                rr(23.5, 17, 3, 3, 0.4, '#ffffff', null, 0);
-                rr(26.5, 17, 3.5, 3, 0.4, '#2f9e44', null, 0);
-                rr(34, 17, 3.5, 3, 0.4, '#2f9e44', null, 0);
-                rr(37.5, 17, 3, 3, 0.4, '#ffffff', null, 0);
-                rr(28.5, 22.5, 7, 2.4, 0.4, '#c27b56', null, 0);
+                bevelBox(21.5, 44.5, 8.2, 12.5, '#7c4a21', '#9c6230', '#543013', 2.6);
+                bevelBox(31.3, 44.5, 8.2, 12.5, '#7c4a21', '#9c6230', '#543013', 2.6);
+                rr(21.5, 53.2, 8.2, 3.8, 0.4, '#4b5563', K, 1.4);
+                rr(31.3, 53.2, 8.2, 3.8, 0.4, '#4b5563', K, 1.4);
+                bevelBox(13.5, 28.5, 6.8, 15, '#f0c29c', '#fad9bd', '#c2906a', 2.4);
+                rr(13.5, 28.5, 6.8, 6, 0.4, '#65a30d', K, 1.4);
+                bevelBox(21, 28.5, 19, 16.5, '#65a30d', '#84cc16', '#3f6212', 3);
+                rr(27, 30, 7, 3.2, 0.3, '#a3e635', null, 0);
+                rr(21, 41.2, 19, 3.4, 0.3, '#5c3818', K, 1.2);
+                bevelBox(40.8, 28.5, 6.8, 15, '#f0c29c', '#fad9bd', '#c2906a', 2.4);
+                rr(40.8, 28.5, 6.8, 6, 0.4, '#65a30d', K, 1.4);
+                bevelBox(19.5, 9, 22, 19, '#f0c29c', '#ea843c', '#c2906a', 3.4);
+                rr(19.5, 9, 22, 5.6, 0.3, '#d96b27', K, 1.4);
+                rr(19.5, 13.5, 5.6, 15.2, 0.3, '#d96b27', K, 1.3);
+                rr(21, 10, 4.5, 2.2, 0.2, '#fb923c', null, 0);
+                rr(23, 18, 2.8, 2.8, 0.3, '#ffffff', null, 0);
+                rr(25.8, 18, 3.2, 2.8, 0.3, '#2f9e44', null, 0);
+                rr(32.5, 18, 3.2, 2.8, 0.3, '#2f9e44', null, 0);
+                rr(35.7, 18, 2.8, 2.8, 0.3, '#ffffff', null, 0);
+                rr(27.5, 23, 6.5, 2.3, 0.3, '#c27b56', null, 0);
                 return;
             }
             if (id === 'mc_enderman') {
-                rr(24, 38, 6, 19, 1, '#1f1f24', K, 2);
-                rr(34, 38, 6, 19, 1, '#1f1f24', K, 2);
-                rr(14, 23, 6, 20, 1, '#1f1f24', K, 2);
-                rr(44, 23, 6, 20, 1, '#1f1f24', K, 2);
-                rr(22, 23, 20, 16, 1, '#1f1f24', K, 2.2);
-                rr(22, 31, 20, 12, 1, '#8b5a2b', K, 2);
-                rr(22, 31, 20, 4.5, 0.5, '#4ca634', K, 1.6);
-                rr(21, 5, 22, 18, 1, '#1f1f24', K, 2.2);
-                rr(23, 13, 7, 3, 0.4, '#f5d0fe', null, 0);
-                rr(25, 13, 3, 3, 0.3, '#d946ef', null, 0);
-                rr(34, 13, 7, 3, 0.4, '#f5d0fe', null, 0);
-                rr(36, 13, 3, 3, 0.3, '#d946ef', null, 0);
-                ell(14, 12, 2, 2, '#d946ef', null, 0);
-                ell(50, 16, 2.2, 2.2, '#f5d0fe', null, 0);
-                ell(49, 9, 1.5, 1.5, '#d946ef', null, 0);
+                bevelBox(23.5, 38.5, 5.6, 18.5, '#1f1f24', '#33333d', '#09090b', 2.2);
+                bevelBox(33, 38.5, 5.6, 18.5, '#1f1f24', '#33333d', '#09090b', 2.2);
+                bevelBox(14, 24, 5.4, 20, '#1f1f24', '#33333d', '#09090b', 2);
+                bevelBox(42.5, 24, 5.4, 20, '#1f1f24', '#33333d', '#09090b', 2);
+                bevelBox(21.5, 23.5, 19, 15.5, '#1f1f24', '#33333d', '#09090b', 2.8);
+                bevelBox(21, 31.5, 20, 11.5, '#8b5a2b', '#4ca634', '#5c3818', 2.8);
+                rr(21, 31.5, 20, 4.4, 0.4, '#4ca634', K, 1.3);
+                rr(24, 34, 3.5, 3, 0.2, '#4ca634', null, 0);
+                rr(34, 34, 3, 2.5, 0.2, '#4ca634', null, 0);
+                bevelBox(20.5, 6, 21, 17.5, '#1f1f24', '#33333d', '#09090b', 3.4);
+                rr(22.5, 13.5, 6.6, 2.8, 0.3, '#f5d0fe', null, 0);
+                rr(24.5, 13.5, 2.8, 2.8, 0.2, '#d946ef', null, 0);
+                rr(33, 13.5, 6.6, 2.8, 0.3, '#f5d0fe', null, 0);
+                rr(35, 13.5, 2.8, 2.8, 0.2, '#d946ef', null, 0);
+                ell(12, 13, 2.1, 2.1, '#d946ef', null, 0);
+                ell(51, 16, 2.2, 2.2, '#f5d0fe', null, 0);
+                ell(49, 8.5, 1.5, 1.5, '#d946ef', null, 0);
                 return;
             }
             if (id === 'mc_diamond') {
-                rr(23, 44, 8, 13, 1, '#0891b2', K, 2);
-                rr(33, 44, 8, 13, 1, '#0891b2', K, 2);
-                rr(23, 52, 8, 5, 0.5, '#22d3ee', K, 1.8);
-                rr(33, 52, 8, 5, 0.5, '#22d3ee', K, 1.8);
-                rr(14, 28, 8, 15, 1, '#22d3ee', K, 2);
-                rr(42, 28, 8, 15, 1, '#22d3ee', K, 2);
-                rr(22, 28, 20, 17, 1, '#22d3ee', K, 2.2);
-                rr(25, 31, 14, 4, 0.5, '#a5f3fc', null, 0);
-                rr(27, 37, 10, 5, 0.5, '#0891b2', null, 0);
-                rr(20, 8, 24, 20, 1, '#d49a6a', K, 2.2);
-                rr(20, 8, 24, 8, 0.5, '#22d3ee', K, 2);
-                rr(20, 15, 4, 10, 0.5, '#22d3ee', K, 1.5);
-                rr(40, 15, 4, 10, 0.5, '#22d3ee', K, 1.5);
-                rr(29, 14, 6, 4, 0.4, '#a5f3fc', null, 0);
-                rr(24, 18, 3, 2.8, 0.4, '#ffffff', null, 0);
-                rr(27, 18, 3, 2.8, 0.4, '#3b49b8', null, 0);
-                rr(34, 18, 3, 2.8, 0.4, '#3b49b8', null, 0);
-                rr(37, 18, 3, 2.8, 0.4, '#ffffff', null, 0);
-                pth('M48 39 L58 14', null, '#22d3ee', 4.5);
-                pth('M48 39 L58 14', null, '#a5f3fc', 1.8);
-                pth('M45 35 L53 38', null, '#0891b2', 3);
+                ell(32, 29, 25, 24, rgrad(32, 29, 6, 32, 29, 25, [[0, 'rgba(34,211,238,0.26)'], [1, 'rgba(34,211,238,0)']]), null, 0);
+                bevelBox(21.5, 44.5, 8.2, 12.5, '#0891b2', '#22d3ee', '#155e75', 2.6);
+                bevelBox(31.3, 44.5, 8.2, 12.5, '#0891b2', '#22d3ee', '#155e75', 2.6);
+                rr(21.5, 52.2, 8.2, 4.8, 0.4, '#22d3ee', K, 1.4);
+                rr(31.3, 52.2, 8.2, 4.8, 0.4, '#22d3ee', K, 1.4);
+                bevelBox(12.5, 28.5, 7.6, 15, '#22d3ee', '#67e8f9', '#0891b2', 2.4);
+                bevelBox(20.8, 28.5, 19.4, 16.5, '#22d3ee', '#a5f3fc', '#0891b2', 3);
+                rr(23.5, 31, 14, 3.8, 0.4, '#a5f3fc', null, 0);
+                rr(26, 37, 9, 4.8, 0.4, '#0891b2', null, 0);
+                bevelBox(40.8, 28.5, 7.6, 15, '#22d3ee', '#67e8f9', '#0891b2', 2.4);
+                bevelBox(19.5, 9, 22, 19, '#d49a6a', '#67e8f9', '#0891b2', 3.4);
+                rr(19.5, 9, 22, 7.8, 0.3, '#22d3ee', K, 1.5);
+                rr(19.5, 15.5, 3.8, 9.5, 0.3, '#22d3ee', K, 1.3);
+                rr(37.7, 15.5, 3.8, 9.5, 0.3, '#22d3ee', K, 1.3);
+                rr(28, 14, 5, 3.8, 0.3, '#a5f3fc', null, 0);
+                rr(23.5, 18.2, 2.8, 2.6, 0.3, '#ffffff', null, 0);
+                rr(26.3, 18.2, 2.8, 2.6, 0.3, '#3b49b8', null, 0);
+                rr(32, 18.2, 2.8, 2.6, 0.3, '#3b49b8', null, 0);
+                rr(34.8, 18.2, 2.8, 2.6, 0.3, '#ffffff', null, 0);
+                pth('M47 40 L58 14', null, K, 6.2);
+                pth('M47 40 L58 14', null, '#22d3ee', 4.2);
+                pth('M47 40 L58 14', null, '#cffafe', 1.6);
+                pth('M44 35 L52 38.5', null, '#0891b2', 3.2);
+                ell(58, 11.5, 1.4, 1.4, '#ffffff', null, 0);
                 return;
             }
             if (id === 'mc_golem') {
-                rr(22, 43, 8.5, 14, 1, '#9ca3af', K, 2.2);
-                rr(33.5, 43, 8.5, 14, 1, '#9ca3af', K, 2.2);
-                rr(10, 23, 9, 25, 1, '#d1d5db', K, 2.2);
-                rr(45, 23, 9, 25, 1, '#d1d5db', K, 2.2);
-                rr(19, 22, 26, 22, 1, '#d1d5db', K, 2.3);
-                rr(22, 24, 4, 14, 0.5, '#22c55e', null, 0);
-                rr(26, 28, 4, 6, 0.5, '#16a34a', null, 0);
-                rr(36, 36, 5, 5, 0.5, '#9ca3af', null, 0);
-                rr(23, 6, 18, 17, 1, '#d1d5db', K, 2.2);
-                rr(23, 11, 18, 3, 0.4, '#6b7280', null, 0);
-                rr(25.5, 14.5, 3.5, 2.8, 0.4, '#dc2626', null, 0);
-                rr(35, 14.5, 3.5, 2.8, 0.4, '#dc2626', null, 0);
-                rr(30, 14.5, 4, 8.5, 0.6, '#9ca3af', K, 1.5);
-                ell(50, 44, 3, 3, '#ef4444', K, 1.3);
+                bevelBox(21, 43.5, 8.2, 13.5, '#9ca3af', '#d1d5db', '#6b7280', 2.8);
+                bevelBox(32.5, 43.5, 8.2, 13.5, '#9ca3af', '#d1d5db', '#6b7280', 2.8);
+                bevelBox(9.5, 23.5, 8.6, 24.5, '#d1d5db', '#f3f4f6', '#9ca3af', 2.6);
+                bevelBox(44, 23.5, 8.6, 24.5, '#d1d5db', '#f3f4f6', '#9ca3af', 2.6);
+                bevelBox(18.5, 22.5, 25, 21.5, '#d1d5db', '#f3f4f6', '#9ca3af', 3.4);
+                rr(21.5, 24.5, 3.8, 14, 0.3, '#22c55e', null, 0);
+                rr(25.3, 28, 3.8, 6, 0.3, '#16a34a', null, 0);
+                rr(35, 35.5, 5, 5, 0.3, '#9ca3af', null, 0);
+                bevelBox(22.5, 7, 17, 16, '#d1d5db', '#f3f4f6', '#9ca3af', 3.2);
+                rr(22.5, 11.5, 17, 2.8, 0.3, '#6b7280', null, 0);
+                rr(24.8, 14.8, 3.4, 2.6, 0.3, '#dc2626', null, 0);
+                rr(33.8, 14.8, 3.4, 2.6, 0.3, '#dc2626', null, 0);
+                rr(29, 14.8, 4, 8.2, 0.5, '#9ca3af', K, 1.4);
+                pth('M49 47 L49 41', null, '#16a34a', 1.8);
+                ell(49, 40.5, 3, 3, '#ef4444', K, 1.2);
+                ell(49, 40.5, 1.1, 1.1, '#fde047', null, 0);
                 return;
             }
             if (id === 'mc_pig') {
-                rr(18, 46, 9, 11, 1, '#f4a2b8', K, 2);
-                rr(37, 46, 9, 11, 1, '#f4a2b8', K, 2);
-                rr(18, 53, 9, 4, 0.5, '#db6c8c', K, 1.5);
-                rr(37, 53, 9, 4, 0.5, '#db6c8c', K, 1.5);
-                rr(16, 30, 32, 18, 1.5, '#f4a2b8', K, 2.3);
-                rr(22, 34, 10, 5, 0.5, '#fbcfe8', null, 0);
-                rr(19, 12, 26, 22, 1.5, '#f4a2b8', K, 2.3);
-                rr(21, 19, 3.2, 3.2, 0.4, '#ffffff', null, 0);
-                rr(24.2, 19, 2.8, 3.2, 0.4, K, null, 0);
-                rr(37, 19, 2.8, 3.2, 0.4, K, null, 0);
-                rr(39.8, 19, 3.2, 3.2, 0.4, '#ffffff', null, 0);
-                rr(26, 23, 12, 8.5, 1, '#db6c8c', K, 1.8);
-                rr(28, 25.5, 2.5, 3.5, 0.4, '#7f1d3a', null, 0);
-                rr(33.5, 25.5, 2.5, 3.5, 0.4, '#7f1d3a', null, 0);
+                bevelBox(17.5, 46.5, 8.8, 10.5, '#f4a2b8', '#fbcfe8', '#db6c8c', 2.6);
+                bevelBox(35.5, 46.5, 8.8, 10.5, '#f4a2b8', '#fbcfe8', '#db6c8c', 2.6);
+                rr(17.5, 53.2, 8.8, 3.8, 0.4, '#db6c8c', K, 1.3);
+                rr(35.5, 53.2, 8.8, 3.8, 0.4, '#db6c8c', K, 1.3);
+                bevelBox(15.5, 30.5, 30.5, 17, '#f4a2b8', '#fbcfe8', '#db6c8c', 3.4);
+                rr(21, 34, 9, 4.5, 0.4, '#fbcfe8', null, 0);
+                bevelBox(18.5, 12.5, 24.5, 21, '#f4a2b8', '#fbcfe8', '#db6c8c', 3.6);
+                rr(20.2, 19.2, 3, 3, 0.3, '#ffffff', null, 0);
+                rr(23.2, 19.2, 2.8, 3, 0.3, K, null, 0);
+                rr(35.5, 19.2, 2.8, 3, 0.3, K, null, 0);
+                rr(38.3, 19.2, 3, 3, 0.3, '#ffffff', null, 0);
+                bevelBox(25, 23.2, 11.5, 8, '#db6c8c', '#f4a2b8', '#9d174d', 1.8);
+                rr(26.8, 25.5, 2.4, 3.4, 0.3, '#7f1d3a', null, 0);
+                rr(32.2, 25.5, 2.4, 3.4, 0.3, '#7f1d3a', null, 0);
                 return;
             }
             if (id === 'mc_villager') {
-                rr(23, 45, 18, 12, 1, '#4e2e14', K, 2.2);
-                rr(15, 29, 34, 17, 1.2, '#7c4a21', K, 2.2);
-                rr(19, 34, 26, 8, 1, '#925a2b', K, 1.8);
-                pth('M32 32 L37 38 L32 44 L27 38 Z', '#10b981', K, 1.8);
-                pth('M32 34.5 L34.5 38 L32 41.5 L29.5 38 Z', '#6ee7b7', null, 0);
-                rr(22, 6, 20, 23, 1, '#d9a074', K, 2.2);
-                rr(22, 14, 20, 3, 0.4, '#4e2e14', null, 0);
-                rr(24, 17, 4.5, 3, 0.4, '#10b981', null, 0);
-                rr(35.5, 17, 4.5, 3, 0.4, '#10b981', null, 0);
-                rr(29.5, 18, 5, 10, 0.8, '#c58a5e', K, 1.7);
+                bevelBox(22, 45.5, 17.5, 11.5, '#4e2e14', '#6b401d', '#301b0a', 2.8);
+                bevelBox(14.5, 29.5, 32.5, 16.5, '#7c4a21', '#9c6230', '#4e2e14', 3.2);
+                rr(18.5, 34.2, 24.5, 7.6, 0.8, '#925a2b', K, 1.5);
+                pth('M31 32 L36 38 L31 44 L26 38 Z', grad(26, 32, 36, 44, [[0, '#6ee7b7'], [0.5, '#10b981'], [1, '#047857']]), K, 1.6);
+                pth('M31 34.4 L33.5 38 L31 41.6 L28.5 38 Z', '#d1fae5', null, 0);
+                bevelBox(21, 7, 19.5, 22, '#d9a074', '#edb991', '#a67247', 3.4);
+                rr(21, 14.2, 19.5, 2.8, 0.3, '#4e2e14', null, 0);
+                rr(23, 17.2, 4.4, 2.8, 0.3, '#10b981', null, 0);
+                rr(34, 17.2, 4.4, 2.8, 0.3, '#10b981', null, 0);
+                bevelBox(28.5, 18.2, 4.8, 9.5, '#c58a5e', '#d9a074', '#94623d', 1.6);
                 return;
             }
-            pth('M18 14 L8 19 L17 25 Z M46 14 L56 19 L47 25 Z', '#1d4ed8', K, 2.2);
-            rr(19, 50, 11, 7, 3, '#dc2626', K, 2.2);
-            rr(34, 50, 11, 7, 3, '#dc2626', K, 2.2);
-            ell(32, 41, 8.8, 9.2, '#1d4ed8', K, 2.3);
-            ell(32, 41, 5, 5, '#facc15', K, 1.8);
-            ell(32, 41, 2.5, 2.5, K, null, 0);
-            ell(18.5, 41, 4, 4, '#cbd5e1', K, 2);
-            ell(45.5, 41, 4, 4, '#cbd5e1', K, 2);
-            pth('M21 13 L24 4.5 L30 12 Z M43 13 L40 4.5 L34 12 Z', '#1d4ed8', K, 2.2);
-            ell(32, 22, 12.2, 11.2, '#1d4ed8', K, 2.4);
-            rr(22, 18, 20, 7.5, 3.5, K, '#94a3b8', 1.6);
-            ell(28, 21.8, 2.6, 1.8, '#ef4444', null, 0);
-            ell(36, 21.8, 2.6, 1.8, '#ef4444', null, 0);
-            pth('M24 26 L32 31 L40 26 L37 29.5 L27 29.5 Z', '#cbd5e1', K, 1.8);
+            drawSpeedster({ fur: ['#3b82f6', '#1d4ed8', '#1e3a8a'], shoe: ['#ef4444', '#dc2626', '#991b1b'], belly: '#facc15', visor: true, backPath: 'M18 15 L6 19 L17 25 Z M46 15 L58 19 L47 25 Z' });
         }
+
 
         function paintSprite(canvas, sprite, locked, gold) {
             if (!canvas || !sprite) return;

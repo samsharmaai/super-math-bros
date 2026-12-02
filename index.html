@@ -73,6 +73,24 @@
             --hud-navy: rgba(28, 25, 23, 0.92);
             --board-navy: rgba(54, 50, 46, 0.95);
         }
+        html.pack-nether,
+        body.pack-nether {
+            --sky-top: #260606;
+            --sky-mid: #5b1212;
+            --sky-horizon: #9a2414;
+            --sky-blue: #5b1212;
+            --hud-navy: rgba(34, 8, 8, 0.92);
+            --board-navy: rgba(45, 14, 14, 0.95);
+        }
+        html.pack-galaxy,
+        body.pack-galaxy {
+            --sky-top: #040717;
+            --sky-mid: #10183d;
+            --sky-horizon: #261b5c;
+            --sky-blue: #10183d;
+            --hud-navy: rgba(10, 15, 42, 0.92);
+            --board-navy: rgba(16, 23, 58, 0.95);
+        }
 
         html {
             background-color: var(--sky-blue);
@@ -1860,6 +1878,32 @@
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Crect width='32' height='32' fill='%23866043'/%3E%3Crect x='0' y='0' width='8' height='8' fill='%23775439'/%3E%3Crect x='16' y='8' width='8' height='8' fill='%236c4b32'/%3E%3Crect x='8' y='16' width='8' height='8' fill='%239b7454'/%3E%3Crect x='24' y='24' width='8' height='8' fill='%23775439'/%3E%3Crect x='4' y='24' width='4' height='4' fill='%2378716c'/%3E%3C/svg%3E");
             background-size: 32px 32px;
         }
+        body.pack-nether .ground {
+            background-color: #5c1919;
+            border-top-color: #f97316;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Crect width='32' height='32' fill='%235c1919'/%3E%3Crect x='0' y='0' width='8' height='8' fill='%237f1d1d'/%3E%3Crect x='16' y='8' width='8' height='8' fill='%23450a0a'/%3E%3Crect x='8' y='16' width='8' height='8' fill='%23ea580c'/%3E%3Crect x='24' y='24' width='8' height='8' fill='%237f1d1d'/%3E%3C/svg%3E");
+            background-size: 32px 32px;
+        }
+        body.pack-nether .brick-btn:not(.is-correct):not(.is-wrong):not(.test-opt) {
+            background-color: #7c2d12;
+            border-color: #f97316;
+            box-shadow: inset 0 -5px 0 #431407, 0 6px 0 #1c0702, 0 9px 14px rgba(0, 0, 0, 0.38);
+        }
+        body.pack-nether .q-category-badge { background: #7f1d1d; color: #fed7aa; border-color: #f97316; }
+        body.pack-nether .pack-btn { background: rgba(153, 27, 27, 0.94); border-color: #f97316; color: #ffedd5; }
+        body.pack-galaxy .ground {
+            background-color: #1e1b4b;
+            border-top-color: #38bdf8;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Crect width='32' height='32' fill='%231e1b4b'/%3E%3Crect x='2' y='4' width='4' height='4' fill='%2338bdf8'/%3E%3Crect x='18' y='10' width='4' height='4' fill='%23c084fc'/%3E%3Crect x='8' y='22' width='4' height='4' fill='%23f8fafc'/%3E%3Crect x='24' y='24' width='4' height='4' fill='%2338bdf8'/%3E%3C/svg%3E");
+            background-size: 32px 32px;
+        }
+        body.pack-galaxy .brick-btn:not(.is-correct):not(.is-wrong):not(.test-opt) {
+            background-color: #312e81;
+            border-color: #38bdf8;
+            box-shadow: inset 0 -5px 0 #1e1b4b, 0 6px 0 #090720, 0 9px 14px rgba(0, 0, 0, 0.38);
+        }
+        body.pack-galaxy .q-category-badge { background: #312e81; color: #bae6fd; border-color: #38bdf8; }
+        body.pack-galaxy .pack-btn { background: rgba(49, 46, 129, 0.94); border-color: #38bdf8; color: #e0f2fe; }
         body.pack-christmas .ground::before {
             content: '';
             position: absolute;
@@ -2592,6 +2636,18 @@
         .collection-tab.craft-tab.is-on { background: #16a34a; color: #f0fdf4; box-shadow: inset 0 2px 0 #86efac; }
         .collection-tab.xmas-tab.is-on { background: #dc2626; color: #fffbeb; box-shadow: inset 0 2px 0 #fca5a5; }
         .collection-tab.gold-tab.is-on { background: #ffe14a; color: #3a2800; }
+        .collection-tab.shop-tab.is-on { background: #f59e0b; color: #1c1917; box-shadow: inset 0 2px 0 #fef08a; }
+        .shop-card {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 4px; padding: 10px 6px; border: 3px solid #000; border-radius: 12px;
+            background: rgba(0,0,0,0.34); color: #fff; cursor: pointer; text-align: center;
+            box-shadow: inset 0 2px 0 rgba(255,255,255,0.16);
+        }
+        .shop-card.is-equipped { background: rgba(250,204,21,0.22); border-color: #ffde00; }
+        .shop-card.is-locked { opacity: 0.92; }
+        .shop-icon { font-size: 24px; line-height: 1.1; }
+        .shop-name { font-family: Verdana, sans-serif; font-size: 12px; font-weight: 800; color: #fff; }
+        .shop-meta { font-family: Verdana, sans-serif; font-size: 11px; font-weight: 700; color: #fde047; }
         .collection-playing {
             font-family: Verdana, sans-serif; font-size: 14px; font-weight: 700;
             color: #b6ffb0; text-shadow: 1px 1px 0 #000; margin-bottom: 6px;
@@ -3291,7 +3347,7 @@
             <button id="loginBtn" class="login-btn" onclick="appLogin()">LOGIN & PLAY</button>
             <button class="guest-btn" onclick="playAsGuest()">PLAY AS GUEST</button>
             <p class="account-note">Playing as guest keeps progress on this device only. Log in with the same email on every phone and tablet to share friends, coins, and streak.</p>
-            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-01a</p>
+            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-02a</p>
             <button type="button" class="guest-btn collection-menu-btn" onclick="openCollection()">CHARACTER COLLECTION</button>
 
             <div id="login-status" role="status" aria-live="polite"></div>
@@ -3343,6 +3399,8 @@
                 <button type="button" id="packBtn" class="pack-btn" onclick="togglePackMenu(event)" aria-haspopup="true" aria-expanded="false" aria-label="Theme pack"><span id="packBtnLabel">🪔 DIWALI</span><span class="ctrl-caret" aria-hidden="true">▾</span></button>
                 <div id="packMenu" class="ctrl-menu" role="menu" hidden>
                     <button type="button" class="ctrl-opt" data-pack="minecraft" role="menuitemradio" onclick="setThemePack('minecraft')"><span>⛏️ Minecraft World</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
+                    <button type="button" class="ctrl-opt" data-pack="nether" role="menuitemradio" onclick="setThemePack('nether')"><span id="packOptNether">🔥 Nether World</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
+                    <button type="button" class="ctrl-opt" data-pack="galaxy" role="menuitemradio" onclick="setThemePack('galaxy')"><span id="packOptGalaxy">🌌 Space Galaxy</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
                     <button type="button" class="ctrl-opt" data-pack="diwali" role="menuitemradio" onclick="setThemePack('diwali')"><span>🪔 Diwali Pack</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
                     <button type="button" class="ctrl-opt" data-pack="sonic" role="menuitemradio" onclick="setThemePack('sonic')"><span>💨 Sonic Zone</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
                     <button type="button" class="ctrl-opt" data-pack="christmas" role="menuitemradio" onclick="setThemePack('christmas')"><span>🎄 Christmas Pack</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
@@ -3407,6 +3465,7 @@
             <div class="quest-title" id="questTitle">TODAY'S QUESTS</div>
             <div id="questList"></div>
             <p id="questBundle" class="quest-bundle"></p>
+            <p id="sharpBrainRow" class="quest-bundle"></p>
             <button type="button" class="continue-btn" onclick="closeQuests()">CLOSE</button>
         </div>
     </div>
@@ -3764,6 +3823,7 @@
                 <button type="button" class="collection-tab craft-tab" id="collectionTabCraft" role="tab" aria-selected="false" onclick="setCollectionPage('craft')">CRAFT</button>
                 <button type="button" class="collection-tab xmas-tab" id="collectionTabXmas" role="tab" aria-selected="false" onclick="setCollectionPage('xmas')">FESTIVE</button>
                 <button type="button" class="collection-tab gold-tab" id="collectionTabGold" role="tab" aria-selected="false" onclick="setCollectionPage('gold')">GOLD</button>
+                <button type="button" class="collection-tab shop-tab" id="collectionTabShop" role="tab" aria-selected="false" onclick="setCollectionPage('shop')">SHOP</button>
             </div>
             <div class="collection-count" id="collectionCountLabel">0 / 8 found</div>
             <div class="collection-playing" id="collectionPlaying">Playing as Mario</div>
@@ -3976,7 +4036,11 @@
             mc_diamond: { icon: '\uD83D\uDC8E', badge: '\uD83D\uDC8E Diamond Slash', jump: 'jump-spin', idle: '', fx: 'iceball', sfx: 'rings', superTitle: 'DIAMOND CRUSH!' },
             mc_golem: { icon: '\uD83D\uDEE1\uFE0F', badge: '\uD83D\uDEE1\uFE0F Iron Slam', jump: 'jump-heavy', idle: '', fx: 'heavy', sfx: 'heavy', superTitle: 'GOLEM SMASH!' },
             mc_pig: { icon: '\uD83D\uDC37', badge: '\uD83D\uDC37 Saddle Hop', jump: 'jump-hop', idle: '', fx: 'pink', sfx: 'yoshi', superTitle: 'CARROT DASH!' },
-            mc_villager: { icon: '\uD83D\uDC9A', badge: '\uD83D\uDC9A Emerald Trade', jump: '', idle: '', fx: 'emerald', sfx: 'rings', superTitle: 'EMERALD JACKPOT!' }
+            mc_villager: { icon: '\uD83D\uDC9A', badge: '\uD83D\uDC9A Emerald Trade', jump: '', idle: '', fx: 'emerald', sfx: 'rings', superTitle: 'EMERALD JACKPOT!' },
+            mc_dragon: { icon: '\uD83D\uDC09', badge: '\uD83D\uDC09 Dragon Breath', jump: 'jump-hover', idle: 'idle-hover', fx: 'psychic', sfx: 'psychic', superTitle: 'ENDER BREATH!' },
+            mc_warden: { icon: '\uD83D\uDD35', badge: '\uD83D\uDD35 Sonic Boom', jump: 'jump-heavy', idle: '', fx: 'iceball', sfx: 'heavy', superTitle: 'SCULK BLAST!' },
+            mc_axolotl: { icon: '\uD83C\uDF38', badge: '\uD83C\uDF38 Bubble Dash', jump: 'jump-flutter', idle: '', fx: 'pink', sfx: 'yoshi', superTitle: 'AXOLOTL SPLASH!' },
+            mc_skeleton: { icon: '\uD83C\uDFF9', badge: '\uD83C\uDFF9 Bone Arrow', jump: 'jump-hop', idle: '', fx: 'classic', sfx: 'turbo', superTitle: 'BULLSEYE SHOT!' }
         };
 
         var heroSuperStreak = -1;
@@ -4314,6 +4378,7 @@
             unlockRewardAudio();
             const rect = startMarioJump(true);
             if (rect) spawnQuestionBlock(rect, !!isSuper);
+            try { if (typeof triggerShopVictoryFx === 'function') triggerShopVictoryFx(!!isSuper); } catch (e) {}
         }
 
         // --- APP LOGIC ---
@@ -4326,7 +4391,7 @@
         var serverSeen = false;
         var extraCloudDocs = [];
         var cloudStatusText = '';
-        var APP_BUILD = '2026-12-01a';
+        var APP_BUILD = '2026-12-02a';
         var latestKnownBuild = '';
         var playMode = 'classic';
         var pendingTestChoice = null;
@@ -9787,11 +9852,177 @@
 
         var THEME_PACKS = {
             minecraft: { id: 'minecraft', bodyClass: 'pack-minecraft', shortLabel: '\u26CF\uFE0F CRAFT', sky: '#82c0ff', music: 'minecraft' },
+            nether: { id: 'nether', bodyClass: 'pack-nether', shortLabel: '\uD83D\uDD25 NETHER', sky: '#5b1212', music: 'minecraft', lockedCost: 200 },
+            galaxy: { id: 'galaxy', bodyClass: 'pack-galaxy', shortLabel: '\uD83C\uDF0C GALAXY', sky: '#10183d', music: 'sonic', lockedCost: 250 },
             diwali: { id: 'diwali', bodyClass: 'pack-diwali', shortLabel: '\uD83E\uDE94 DIWALI', sky: '#3a1668', music: 'diwali' },
             sonic: { id: 'sonic', bodyClass: 'pack-sonic', shortLabel: '\uD83D\uDCA8 SONIC', sky: '#1676f3', music: 'sonic' },
             christmas: { id: 'christmas', bodyClass: 'pack-christmas', shortLabel: '\uD83C\uDF84 XMAS', sky: '#183f78', music: 'xmas' },
             classic: { id: 'classic', bodyClass: '', shortLabel: '\uD83C\uDF44 CLASSIC', sky: '#5C94FC', music: 'mario' }
         };
+
+        var SHOP_FX_ITEMS = [
+            { id: 'fx_diamond', icon: '\uD83D\uDC8E', name: 'Diamond Sparkles', cost: 120, colors: ['#22d3ee', '#a5f3fc', '#ffffff', '#38bdf8'] },
+            { id: 'fx_ender', icon: '\uD83D\uDFE3', name: 'Ender Warp', cost: 150, colors: ['#d946ef', '#f5d0fe', '#9333ea', '#ffffff'] },
+            { id: 'fx_fire', icon: '\uD83D\uDD25', name: 'Fireball Burst', cost: 150, colors: ['#f97316', '#facc15', '#ef4444', '#fef08a'] },
+            { id: 'fx_creeper', icon: '\uD83D\uDCA5', name: 'Creeper Blast', cost: 180, colors: ['#4ade80', '#16a34a', '#18181b', '#bef264'] },
+            { id: 'fx_rainbow', icon: '\uD83C\uDF08', name: 'Rainbow Stars', cost: 220, colors: ['#f43f5e', '#facc15', '#22c55e', '#38bdf8', '#a855f7'] }
+        ];
+        var SHOP_WORLD_ITEMS = [
+            { id: 'nether', icon: '\uD83D\uDD25', name: 'Nether World', cost: 200 },
+            { id: 'galaxy', icon: '\uD83C\uDF0C', name: 'Space Galaxy', cost: 250 }
+        ];
+        var SHARP_DAILY_GOAL = 10;
+
+        function readShopState() {
+            var base = { unlockedFx: [], activeFx: '', unlockedWorlds: [], sharpTriesByDay: {}, sharpRewardDate: null };
+            try {
+                if (window.localStorage) {
+                    var raw = localStorage.getItem('marioMathShopV1');
+                    if (raw) {
+                        var p = JSON.parse(raw);
+                        if (p && typeof p === 'object') {
+                            if (Array.isArray(p.unlockedFx)) base.unlockedFx = p.unlockedFx.slice();
+                            if (typeof p.activeFx === 'string') base.activeFx = p.activeFx;
+                            if (Array.isArray(p.unlockedWorlds)) base.unlockedWorlds = p.unlockedWorlds.slice();
+                            if (p.sharpTriesByDay && typeof p.sharpTriesByDay === 'object') base.sharpTriesByDay = Object.assign({}, p.sharpTriesByDay);
+                            if (typeof p.sharpRewardDate === 'string') base.sharpRewardDate = p.sharpRewardDate;
+                        }
+                    }
+                }
+            } catch (e) {}
+            if (typeof gameState === 'object' && gameState) {
+                if (Array.isArray(gameState.unlockedFx)) {
+                    for (var i = 0; i < gameState.unlockedFx.length; i++) {
+                        if (base.unlockedFx.indexOf(gameState.unlockedFx[i]) === -1) base.unlockedFx.push(gameState.unlockedFx[i]);
+                    }
+                }
+                if (Array.isArray(gameState.unlockedWorlds)) {
+                    for (var j = 0; j < gameState.unlockedWorlds.length; j++) {
+                        if (base.unlockedWorlds.indexOf(gameState.unlockedWorlds[j]) === -1) base.unlockedWorlds.push(gameState.unlockedWorlds[j]);
+                    }
+                }
+                if (!base.activeFx && typeof gameState.activeFx === 'string') base.activeFx = gameState.activeFx;
+            }
+            return base;
+        }
+
+        function saveShopState(st) {
+            try {
+                if (window.localStorage) localStorage.setItem('marioMathShopV1', JSON.stringify(st));
+            } catch (e) {}
+            if (typeof gameState === 'object' && gameState) {
+                gameState.unlockedFx = st.unlockedFx.slice();
+                gameState.activeFx = st.activeFx || '';
+                gameState.unlockedWorlds = st.unlockedWorlds.slice();
+                gameState.sharpTriesByDay = Object.assign({}, st.sharpTriesByDay);
+                gameState.sharpRewardDate = st.sharpRewardDate || null;
+            }
+        }
+
+        function isWorldUnlocked(packId) {
+            var p = THEME_PACKS[packId];
+            if (!p || !p.lockedCost) return true;
+            var st = readShopState();
+            return st.unlockedWorlds.indexOf(packId) !== -1;
+        }
+
+        function triggerShopVictoryFx(isSuper) {
+            if (typeof confetti !== 'function') return;
+            var st = readShopState();
+            if (!st.activeFx) return;
+            var fx = null;
+            for (var i = 0; i < SHOP_FX_ITEMS.length; i++) {
+                if (SHOP_FX_ITEMS[i].id === st.activeFx) { fx = SHOP_FX_ITEMS[i]; break; }
+            }
+            if (!fx) return;
+            confetti({
+                particleCount: isSuper ? 65 : 32,
+                spread: isSuper ? 78 : 58,
+                origin: { y: 0.72 },
+                colors: fx.colors
+            });
+        }
+
+        function sharpTriesToday() {
+            var today = (typeof surpriseToday === 'function') ? surpriseToday() : '';
+            if (!today) return 0;
+            var st = readShopState();
+            return Math.max(0, Math.floor(Number(st.sharpTriesByDay[today]) || 0));
+        }
+
+        function unlockNextSharpReward(st) {
+            var i;
+            for (i = 0; i < SHOP_WORLD_ITEMS.length; i++) {
+                if (st.unlockedWorlds.indexOf(SHOP_WORLD_ITEMS[i].id) === -1) {
+                    st.unlockedWorlds.push(SHOP_WORLD_ITEMS[i].id);
+                    return { type: 'world', item: SHOP_WORLD_ITEMS[i] };
+                }
+            }
+            for (i = 0; i < SHOP_FX_ITEMS.length; i++) {
+                if (st.unlockedFx.indexOf(SHOP_FX_ITEMS[i].id) === -1) {
+                    st.unlockedFx.push(SHOP_FX_ITEMS[i].id);
+                    st.activeFx = SHOP_FX_ITEMS[i].id;
+                    return { type: 'fx', item: SHOP_FX_ITEMS[i] };
+                }
+            }
+            return null;
+        }
+
+        function recordSharpTry(firstTry) {
+            if (!firstTry) return;
+            var today = (typeof surpriseToday === 'function') ? surpriseToday() : '';
+            if (!today) return;
+            var st = readShopState();
+            var next = Math.max(0, Math.floor(Number(st.sharpTriesByDay[today]) || 0)) + 1;
+            st.sharpTriesByDay[today] = next;
+            if (next >= SHARP_DAILY_GOAL && st.sharpRewardDate !== today) {
+                st.sharpRewardDate = today;
+                var reward = unlockNextSharpReward(st);
+                saveShopState(st);
+                try { applyThemePack(); } catch (e) {}
+                if (reward) {
+                    try { showCheer(['\uD83E\uDDE0 10/10 Sharp Brain! Unlocked ' + reward.item.icon + ' ' + reward.item.name + ' FREE!']); } catch (e) {}
+                    try { playSurpriseSound(); } catch (e) {}
+                    try { if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 75, origin: { y: 0.6 } }); } catch (e) {}
+                } else {
+                    try { addCoins(10); } catch (e) {}
+                    try { showCheer(['\uD83E\uDDE0 10/10 Sharp Brain! +10 bonus coins!']); } catch (e) {}
+                }
+                try { saveGame(true); } catch (e) {}
+                return;
+            }
+            saveShopState(st);
+        }
+
+        function buyOrEquipShopItem(kind, itemId) {
+            var st = readShopState();
+            var list = kind === 'world' ? SHOP_WORLD_ITEMS : SHOP_FX_ITEMS;
+            var item = null;
+            for (var i = 0; i < list.length; i++) if (list[i].id === itemId) { item = list[i]; break; }
+            if (!item) return;
+            var ownedList = kind === 'world' ? st.unlockedWorlds : st.unlockedFx;
+            var owned = ownedList.indexOf(itemId) !== -1;
+            if (!owned) {
+                var coinsNow = (typeof gameState === 'object' && gameState && typeof gameState.coins === 'number') ? gameState.coins : 0;
+                if (coinsNow < item.cost) {
+                    try { showCheer(['Need ' + item.cost + ' coins (or hit \uD83E\uDDE0 10/10 Sharp Brain for FREE)!']); } catch (e) {}
+                    return;
+                }
+                gameState.coins = coinsNow - item.cost;
+                ownedList.push(itemId);
+                try { playSurpriseSound(); } catch (e) {}
+            }
+            if (kind === 'fx') {
+                st.activeFx = itemId;
+                saveShopState(st);
+                try { triggerShopVictoryFx(false); } catch (e) {}
+            } else {
+                saveShopState(st);
+                try { setThemePack(itemId); } catch (e) {}
+            }
+            try { saveGame(true); } catch (e) {}
+            try { renderCollection(); } catch (e) {}
+        }
 
         function activeThemePackId() {
             try {
@@ -9974,6 +10205,10 @@
                 btnEl.classList.toggle('is-sonic', packId === 'sonic');
                 btnEl.classList.toggle('is-minecraft', packId === 'minecraft');
             }
+            var optNether = document.getElementById('packOptNether');
+            if (optNether) optNether.textContent = isWorldUnlocked('nether') ? '\uD83D\uDD25 Nether World' : '\uD83D\uDD12 Nether World (200\uD83E\uDE99)';
+            var optGalaxy = document.getElementById('packOptGalaxy');
+            if (optGalaxy) optGalaxy.textContent = isWorldUnlocked('galaxy') ? '\uD83C\uDF0C Space Galaxy' : '\uD83D\uDD12 Space Galaxy (250\uD83E\uDE99)';
             opts = document.querySelectorAll('#packMenu .ctrl-opt');
             for (i = 0; i < opts.length; i++) {
                 var active = opts[i].getAttribute('data-pack') === packId;
@@ -9984,6 +10219,11 @@
 
         function setThemePack(packId) {
             if (!THEME_PACKS[packId]) packId = 'diwali';
+            if (!isWorldUnlocked(packId)) {
+                closeTopMenus();
+                try { setCollectionPage('shop'); openCollection(); } catch (e) {}
+                return;
+            }
             var pack = THEME_PACKS[packId];
             try {
                 if (window.localStorage) {
@@ -10883,6 +11123,18 @@
             ]},
             { id: 'mc_villager', team: 'craft', name: 'Villager', short: 'Villager', fact: 'Villager says "Hmm!" and trades shiny green emeralds for super maths streaks!', colors: { K:'#141414', S:'#d9a074', N:'#7c4a21', D:'#4e2e14', E:'#10b981', L:'#6ee7b7' }, pixels: [
                 '....KKKKKKKK....','....KSSSSSSK....','....KDDDDDDK....','....KESSSSEK....','....KSSNNSSK....','....KSSNNSSK....','..KKKKKKKKKKKK..','..KNNNNNNNNNNK..','..KNNNEELENNNK..','..KNNNEEEENNNK..','....KNNNNNNK....','....KDDDDDDK....','....KDD..DDK....','....KKK..KKK....','................','................'
+            ]},
+            { id: 'mc_dragon', team: 'craft', name: 'Ender Dragon', short: 'Dragon', fact: 'Ender Dragon soars across the End with glowing purple eyes and dragon breath!', colors: { K:'#141414', D:'#1f1f24', G:'#4b5563', P:'#d946ef', L:'#f5d0fe' }, pixels: [
+                '..KK........KK..','..KDK......KDK..','...KDDDDDDDDK...','...KDPLDDLPK....','...KDDDDDDDDK...','..KKGGGGGGGGKK..','.KDDKDDDDDDKDDK.','KDDDKDDDDDDKDDDK','KDD.KDDDDDDK.DDK','....KDDGGDDK....','....KDDDDDDK....','....KDD..DDK....','....KGG..GGK....','....KKK..KKK....','................','................'
+            ]},
+            { id: 'mc_warden', team: 'craft', name: 'Warden', short: 'Warden', fact: 'Warden guards the Deep Dark with glowing cyan sculk sensors and sonic blasts!', colors: { K:'#141414', T:'#0f3a47', C:'#22d3ee', L:'#a5f3fc', B:'#e2e8f0' }, pixels: [
+                '.KK..........KK.','.KCK........KCK.','..KCKKKKKKKKCK..','...KTTTTTTTTK...','...KTBBBBBBTK...','..KKKKKKKKKKKK..','.KTTTTCLLCTTTT..','.KTTTCLLLLCTTT..','.KTTTTCLLCTTTT..','...KTTTTTTTTK...','....KTT..TTK....','....KTT..TTK....','....KKK..KKK....','................','................','................'
+            ]},
+            { id: 'mc_axolotl', team: 'craft', name: 'Axolotl', short: 'Axolotl', fact: 'Axolotl swims through lush caves with feathery pink gills and a happy smile!', colors: { K:'#141414', P:'#f9a8d4', D:'#ec4899', L:'#fce7f3' }, pixels: [
+                '................','.KK..KKKKKK..KK.','.KDK.KPPPPK.KDK.','..KDKPPLLPKDK...','.KDKPPKPPKPPKDK.','..KDKPPPPPPKDK..','...KKPPPPPPKK...','....KPPDDPPK....','....KPPPPPPK....','....KPLLLLPK....','....KPP..PPK....','....KDD..DDK....','....KKK..KKK....','................','................','................'
+            ]},
+            { id: 'mc_skeleton', team: 'craft', name: 'Skeleton', short: 'Skeleton', fact: 'Skeleton aims carefully with a trusty bow — slow and steady wins every shot!', colors: { K:'#141414', W:'#e2e8f0', G:'#94a3b8', D:'#334155', N:'#78350f' }, pixels: [
+                '....KKKKKKKK....','....KWWWWWWK....','....KWKWWKWK....','....KWWGGWWK....','....KWKKKKWK....','....KKKKKKKK....','...KWWGWWGWWK...','..KW.KWWWWK.WK..','..KW.KWGWWK.WKN.','..KW.KWWWWK.WKN.','.....KWWWWK.....','.....KWW.WK.....','.....KGG.GK.....','.....KKK.KK.....','................','................'
             ]}
         ];
 
@@ -12410,6 +12662,72 @@
                 bevelBox(28.5, 18.2, 4.8, 9.5, '#c58a5e', '#d9a074', '#94623d', 1.6);
                 return;
             }
+            if (id === 'mc_dragon') {
+                pth('M20 34 L3 18 L6 38 L20 43 Z M42 34 L60 18 L57 38 L42 43 Z', grad(6, 20, 58, 43, [[0, '#374151'], [1, '#111827']]), K, 1.8);
+                bevelBox(21, 45, 7.5, 11.5, '#1f1f24', '#374151', '#09090b', 2.4);
+                bevelBox(33, 45, 7.5, 11.5, '#1f1f24', '#374151', '#09090b', 2.4);
+                bevelBox(20, 27, 22, 19, '#1f1f24', '#374151', '#09090b', 3.2);
+                rr(27, 30, 8, 13, 0.5, '#4b5563', null, 0);
+                bevelBox(19, 8.5, 24, 18.5, '#1f1f24', '#4b5563', '#09090b', 3.6);
+                rr(21, 5, 4, 5, 0.4, '#4b5563', K, 1.3);
+                rr(37, 5, 4, 5, 0.4, '#4b5563', K, 1.3);
+                rr(22, 16, 6.2, 3, 0.3, '#f5d0fe', null, 0);
+                rr(24, 16, 2.8, 3, 0.2, '#d946ef', null, 0);
+                rr(33.8, 16, 6.2, 3, 0.3, '#f5d0fe', null, 0);
+                rr(35.8, 16, 2.8, 3, 0.2, '#d946ef', null, 0);
+                bevelBox(24, 21.5, 14, 6.5, '#111827', '#374151', '#09090b', 2);
+                return;
+            }
+            if (id === 'mc_warden') {
+                bevelBox(21, 44, 8, 13, '#0f3a47', '#165566', '#082129', 2.6);
+                bevelBox(32.5, 44, 8, 13, '#0f3a47', '#165566', '#082129', 2.6);
+                bevelBox(10, 24, 8.2, 23, '#0f3a47', '#165566', '#082129', 2.5);
+                bevelBox(43.5, 24, 8.2, 23, '#0f3a47', '#165566', '#082129', 2.5);
+                bevelBox(18.5, 23, 24.5, 21.5, '#0f3a47', '#165566', '#082129', 3.4);
+                rr(23, 27, 15.5, 12, 1, '#082129', '#22d3ee', 1.4);
+                rr(25.5, 29.5, 10.5, 7, 0.6, '#22d3ee', null, 0);
+                rr(28, 31, 5.5, 4, 0.4, '#cffafe', null, 0);
+                bevelBox(20.5, 8, 20.5, 15.5, '#0f3a47', '#165566', '#082129', 3.2);
+                rr(13, 8, 7.5, 4.5, 1, '#22d3ee', K, 1.4);
+                rr(41, 8, 7.5, 4.5, 1, '#22d3ee', K, 1.4);
+                rr(24, 15, 13.5, 5.5, 0.5, '#e2e8f0', K, 1.3);
+                return;
+            }
+            if (id === 'mc_axolotl') {
+                bevelBox(19, 46, 8.5, 10.5, '#f9a8d4', '#fbcfe8', '#db2777', 2.4);
+                bevelBox(34, 46, 8.5, 10.5, '#f9a8d4', '#fbcfe8', '#db2777', 2.4);
+                bevelBox(17.5, 31, 26.5, 16, '#f9a8d4', '#fce7f3', '#ec4899', 3.2);
+                rr(23, 35, 15, 8, 1, '#fce7f3', null, 0);
+                rr(10, 14, 8, 3.6, 1.2, '#ec4899', K, 1.3);
+                rr(10, 20, 8, 3.6, 1.2, '#ec4899', K, 1.3);
+                rr(44, 14, 8, 3.6, 1.2, '#ec4899', K, 1.3);
+                rr(44, 20, 8, 3.6, 1.2, '#ec4899', K, 1.3);
+                bevelBox(18.5, 11.5, 24.5, 19.5, '#f9a8d4', '#fce7f3', '#ec4899', 3.4);
+                rr(23.5, 19, 3.2, 3.2, 0.4, K, null, 0);
+                rr(34.8, 19, 3.2, 3.2, 0.4, K, null, 0);
+                rr(24.2, 19.5, 1.1, 1.1, 0.2, '#ffffff', null, 0);
+                rr(35.5, 19.5, 1.1, 1.1, 0.2, '#ffffff', null, 0);
+                pth('M26.5 25.2 Q30.8 28.4 35 25.2', null, '#be185d', 1.8);
+                return;
+            }
+            if (id === 'mc_skeleton') {
+                bevelBox(22.5, 44.5, 6.2, 12.5, '#e2e8f0', '#f8fafc', '#94a3b8', 2.2);
+                bevelBox(32.5, 44.5, 6.2, 12.5, '#e2e8f0', '#f8fafc', '#94a3b8', 2.2);
+                bevelBox(14, 28.5, 5.6, 15.5, '#e2e8f0', '#f8fafc', '#94a3b8', 2);
+                bevelBox(41.5, 28.5, 5.6, 15.5, '#e2e8f0', '#f8fafc', '#94a3b8', 2);
+                bevelBox(21, 28.5, 19, 16.5, '#e2e8f0', '#f8fafc', '#94a3b8', 2.8);
+                rr(24, 31.5, 13, 2, 0.3, '#64748b', null, 0);
+                rr(24, 35.5, 13, 2, 0.3, '#64748b', null, 0);
+                rr(24, 39.5, 13, 2, 0.3, '#64748b', null, 0);
+                bevelBox(19.5, 8.5, 22, 19, '#e2e8f0', '#f8fafc', '#94a3b8', 3.4);
+                rr(22.5, 16.5, 5.2, 3.6, 0.3, '#1e293b', null, 0);
+                rr(33.3, 16.5, 5.2, 3.6, 0.3, '#1e293b', null, 0);
+                rr(29, 20.4, 3, 2.2, 0.2, '#64748b', null, 0);
+                rr(23.5, 23.4, 14, 2.4, 0.3, '#334155', null, 0);
+                pth('M49 20 Q57 32 49 44', null, '#78350f', 2.8);
+                pth('M49 20 L49 44', null, '#cbd5e1', 1.2);
+                return;
+            }
             drawSpeedster({ fur: ['#3b82f6', '#1d4ed8', '#1e3a8a'], shoe: ['#ef4444', '#dc2626', '#991b1b'], belly: '#facc15', visor: true, backPath: 'M18 15 L6 19 L17 25 Z M46 15 L58 19 L47 25 Z' });
         }
 
@@ -12592,7 +12910,8 @@
         }
 
         function setCollectionPage(page) {
-            if (page === 'gold') collectionPage = 'gold';
+            if (page === 'shop') collectionPage = 'shop';
+            else if (page === 'gold') collectionPage = 'gold';
             else if (page === 'xmas') collectionPage = 'xmas';
             else if (page === 'craft') collectionPage = 'craft';
             else if (page === 'speed') collectionPage = 'speed';
@@ -12659,14 +12978,15 @@
             var i;
             var total = CHARACTERS.length;
             var goldTotal = goldRoster().length;
+            var onShop = collectionPage === 'shop';
             var onGold = collectionPage === 'gold';
             var onPower = collectionPage === 'power';
             var onSpeed = collectionPage === 'speed';
             var onCraft = collectionPage === 'craft';
             var onXmas = collectionPage === 'xmas';
-            var onNormal = !onGold && !onPower && !onSpeed && !onCraft && !onXmas;
+            var onNormal = !onShop && !onGold && !onPower && !onSpeed && !onCraft && !onXmas;
             var pageKey = onGold ? 'gold' : (onXmas ? 'xmas' : (onCraft ? 'craft' : (onSpeed ? 'speed' : (onPower ? 'power' : 'normal'))));
-            var pageList = charactersForPage(pageKey);
+            var pageList = onShop ? [] : charactersForPage(pageKey);
             var countEl = document.getElementById('collectionCountLabel');
             var hintEl = document.getElementById('collectionHint');
             var playingEl = document.getElementById('collectionPlaying');
@@ -12677,6 +12997,7 @@
             var tabCraft = document.getElementById('collectionTabCraft');
             var tabXmas = document.getElementById('collectionTabXmas');
             var tabGold = document.getElementById('collectionTabGold');
+            var tabShop = document.getElementById('collectionTabShop');
             var claimed = dateClaimed(source);
             var ready = surpriseIsReady(source);
             var pageOwned;
@@ -12707,6 +13028,46 @@
             if (tabGold) {
                 tabGold.classList.toggle('is-on', onGold);
                 tabGold.setAttribute('aria-selected', onGold ? 'true' : 'false');
+            }
+            if (tabShop) {
+                tabShop.classList.toggle('is-on', onShop);
+                tabShop.setAttribute('aria-selected', onShop ? 'true' : 'false');
+            }
+            if (onShop) {
+                var shopSt = readShopState();
+                var myCoins = (source && typeof source.coins === 'number' && isFinite(source.coins)) ? Math.floor(source.coins) : 0;
+                var sharpNow = sharpTriesToday();
+                if (countEl) countEl.textContent = '\uD83E\uDE99 ' + myCoins + ' coins available';
+                if (playingEl) playingEl.textContent = '\uD83E\uDDE0 Sharp Brain today: ' + Math.min(sharpNow, SHARP_DAILY_GOAL) + ' / ' + SHARP_DAILY_GOAL + ' first-try wins';
+                if (hintEl) hintEl.textContent = 'Spend coins on Victory FX & New Worlds — or get 10 first-try wins in a day to unlock one FREE!';
+                if (!grid) return;
+                grid.textContent = '';
+                var curPack = activeThemePackId();
+                for (i = 0; i < SHOP_WORLD_ITEMS.length; i++) {
+                    (function (wItem) {
+                        var wOwned = shopSt.unlockedWorlds.indexOf(wItem.id) !== -1;
+                        var wOn = wOwned && curPack === wItem.id;
+                        var btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'shop-card' + (wOn ? ' is-equipped' : (wOwned ? '' : ' is-locked'));
+                        btn.innerHTML = '<span class="shop-icon">' + wItem.icon + '</span><span class="shop-name">' + wItem.name + '</span><span class="shop-meta">' + (wOn ? '\u2713 Active World' : (wOwned ? 'Tap to Play' : ('\uD83E\uDE99 ' + wItem.cost + ' or \uD83E\uDDE0'))) + '</span>';
+                        btn.onclick = function () { buyOrEquipShopItem('world', wItem.id); };
+                        grid.appendChild(btn);
+                    })(SHOP_WORLD_ITEMS[i]);
+                }
+                for (i = 0; i < SHOP_FX_ITEMS.length; i++) {
+                    (function (fxItem) {
+                        var fxOwned = shopSt.unlockedFx.indexOf(fxItem.id) !== -1;
+                        var fxOn = fxOwned && shopSt.activeFx === fxItem.id;
+                        var btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'shop-card' + (fxOn ? ' is-equipped' : (fxOwned ? '' : ' is-locked'));
+                        btn.innerHTML = '<span class="shop-icon">' + fxItem.icon + '</span><span class="shop-name">' + fxItem.name + '</span><span class="shop-meta">' + (fxOn ? '\u2713 Equipped FX' : (fxOwned ? 'Tap to Equip' : ('\uD83E\uDE99 ' + fxItem.cost + ' or \uD83E\uDDE0'))) + '</span>';
+                        btn.onclick = function () { buyOrEquipShopItem('fx', fxItem.id); };
+                        grid.appendChild(btn);
+                    })(SHOP_FX_ITEMS[i]);
+                }
+                return;
             }
             if (countEl) {
                 countEl.textContent = onGold
@@ -13383,6 +13744,12 @@
                 else if (hasCraftLeft) bundle.textContent = 'Finish all three for +' + QUEST_BUNDLE_COINS + ' extra coins & a Minecraft friend!';
                 else bundle.textContent = 'Finish all three for +' + QUEST_BUNDLE_COINS + ' extra coins.';
             }
+            var sharpEl = document.getElementById('sharpBrainRow');
+            if (sharpEl) {
+                var sDone = sharpTriesToday();
+                if (sDone >= SHARP_DAILY_GOAL) sharpEl.textContent = '\uD83E\uDDE0 Sharp Brain: ' + SHARP_DAILY_GOAL + '/' + SHARP_DAILY_GOAL + ' first-try wins! Free Shop reward unlocked!';
+                else sharpEl.textContent = '\uD83E\uDDE0 Sharp Brain (1st-try wins): ' + sDone + '/' + SHARP_DAILY_GOAL + ' \u2014 hit ' + SHARP_DAILY_GOAL + ' for a FREE World or Victory FX!';
+            }
         }
 
         function openQuests() {
@@ -13514,6 +13881,7 @@
             gameState.dailyCorrectByDay = bag;
             try { noteTopicCorrect(currentQ); } catch (e) {}
             try { bumpQuestRun(!!firstTry); } catch (e) {}
+            try { recordSharpTry(!!firstTry); } catch (e) {}
             try { refreshSurpriseProgress(); } catch (e) {}
             try { settleQuestRewards(); } catch (e) {}
         }

@@ -3347,7 +3347,7 @@
             <button id="loginBtn" class="login-btn" onclick="appLogin()">LOGIN & PLAY</button>
             <button class="guest-btn" onclick="playAsGuest()">PLAY AS GUEST</button>
             <p class="account-note">Playing as guest keeps progress on this device only. Log in with the same email on every phone and tablet to share friends, coins, and streak.</p>
-            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-05a</p>
+            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-05b</p>
             <button type="button" class="guest-btn collection-menu-btn" onclick="openCollection()">CHARACTER COLLECTION</button>
 
             <div id="login-status" role="status" aria-live="polite"></div>
@@ -4391,7 +4391,7 @@
         var serverSeen = false;
         var extraCloudDocs = [];
         var cloudStatusText = '';
-        var APP_BUILD = '2026-12-05a';
+        var APP_BUILD = '2026-12-05b';
         var latestKnownBuild = '';
         var playMode = 'classic';
         var pendingTestChoice = null;
@@ -6922,6 +6922,47 @@
                     return { kind: 'balance', mode: 'mul', a: parseInt(mulBox[1], 10), b: parseInt(mulBox[2], 10), c: rightFactor, prod: leftProd };
                 }
             }
+            function makeMultSplit(a, b) {
+                var splitFactor, other, p1, p2, op;
+                if (a === 12 || b === 12) {
+                    splitFactor = 12; other = a === 12 ? b : a; p1 = 10; p2 = 2; op = '+';
+                } else if (a === 9 || b === 9) {
+                    splitFactor = 9; other = a === 9 ? b : a; p1 = 10; p2 = 1; op = '-';
+                } else if ((a >= 6 && a <= 8) || (b >= 6 && b <= 8)) {
+                    splitFactor = (a >= 6 && a <= 8) ? a : b;
+                    other = splitFactor === a ? b : a;
+                    p1 = 5; p2 = splitFactor - 5; op = '+';
+                } else if (a === 4 || b === 4) {
+                    splitFactor = 4; other = a === 4 ? b : a; p1 = 2; p2 = 2; op = '+';
+                } else {
+                    splitFactor = Math.max(a, b); other = Math.min(a, b);
+                    p1 = Math.floor(splitFactor / 2); p2 = splitFactor - p1; op = '+';
+                }
+                return { kind: 'mult', mode: 'split', a: splitFactor, b: other, p1: p1, p2: p2, op: op, v1: p1 * other, v2: p2 * other };
+            }
+            var twoPackAdd = rawQ.match(/(\d+)\s+(?:packs?|boxes?)\s+(?:of|hold)\s+(\d+)[\s\S]*?(\d+)\s+(?:loose|extra)/i);
+            if (twoPackAdd) {
+                var ta = parseInt(twoPackAdd[1], 10), tb = parseInt(twoPackAdd[2], 10), te = parseInt(twoPackAdd[3], 10);
+                return { kind: 'mult', mode: 'twoStep', a: ta, b: tb, prod: ta * tb, op: '+', extra: te };
+            }
+            var twoTeamSub = rawQ.match(/(\d+)\s+teams?\s+of\s+(\d+)[\s\S]*?(\d+)\s+players?\s+go\s+home/i);
+            if (twoTeamSub) {
+                var sa = parseInt(twoTeamSub[1], 10), sb = parseInt(twoTeamSub[2], 10), se = parseInt(twoTeamSub[3], 10);
+                return { kind: 'mult', mode: 'twoStep', a: sa, b: sb, prod: sa * sb, op: '-', extra: se };
+            }
+            if (rawQ.indexOf('\u2610') === -1) {
+                var directMul = rawQ.match(/\b(\d+)\s*\u00d7\s*(\d+)\b/);
+                if (directMul) {
+                    var ma = parseInt(directMul[1], 10), mb = parseInt(directMul[2], 10);
+                    if (ma >= 3 && mb >= 3 && ma <= 12 && mb <= 12) return makeMultSplit(ma, mb);
+                }
+                if (cat.indexOf('multi') !== -1) {
+                    var mNums = (rawQ.match(/\b\d+\b/g) || []).map(function (s) { return parseInt(s, 10); });
+                    if (mNums.length === 2 && mNums[0] >= 3 && mNums[1] >= 3 && mNums[0] <= 12 && mNums[1] <= 12) {
+                        return makeMultSplit(mNums[0], mNums[1]);
+                    }
+                }
+            }
             return null;
         }
 
@@ -7364,6 +7405,43 @@
                             : 'Divide to find the box: <b>' + h.prod + ' \u00f7 ' + h.c + ' = ?</b>');
                 }
                 html += '<div class="col-cap">' + bCap + '</div>';
+            } else if (activeColPad.kind === 'mult') {
+                var xStep = Math.max(activeColPad.helperStep || 0, stage);
+                if (h.mode === 'twoStep') {
+                    var opSym = h.op === '-' ? '\u2212' : '+';
+                    html += '<div class="ih-acts">' +
+                        '<button type="button" class="ih-act-btn" onclick="tapHelperStep(1)"' + (xStep >= 1 ? ' disabled' : '') + '>1. Multiply Groups</button>' +
+                        '<button type="button" class="ih-act-btn" onclick="tapHelperStep(2)"' + (xStep >= 2 ? ' disabled' : '') + '>2. ' + (h.op === '-' ? 'Take Away' : 'Add') + ' ' + h.extra + '</button>' +
+                        '</div>';
+                    html += '<div class="ih-row">' +
+                        '<span class="ih-box' + (xStep >= 1 ? ' is-lit' : '') + '"><span>' + (xStep >= 1 ? h.prod : (h.a + ' \u00d7 ' + h.b)) + '</span><small>' + h.a + ' \u00d7 ' + h.b + '</small></span>' +
+                        '<span class="ih-box' + (xStep >= 2 ? ' is-lit' : '') + '"><span>' + opSym + ' ' + h.extra + '</span><small>Step 2</small></span>' +
+                        '<span class="ih-box is-rem"><span>?</span><small>Total</small></span>' +
+                        '</div>';
+                    var tsCap = xStep === 0
+                        ? 'Tap <b>1. Multiply Groups</b> to solve <b>' + h.a + ' \u00d7 ' + h.b + '</b> first!'
+                        : (xStep === 1
+                            ? '<b>' + h.a + ' \u00d7 ' + h.b + ' = ' + h.prod + '</b>! Now tap Step 2.'
+                            : 'Finish it: <b>' + h.prod + ' ' + opSym + ' ' + h.extra + ' = ?</b>');
+                    html += '<div class="col-cap">' + tsCap + '</div>';
+                } else {
+                    var sOp = h.op === '-' ? '\u2212' : '+';
+                    html += '<div class="ih-acts">' +
+                        '<button type="button" class="ih-act-btn" onclick="tapHelperStep(1)"' + (xStep >= 1 ? ' disabled' : '') + '>1. Split ' + h.a + ' \u00d7 ' + h.b + '</button>' +
+                        '<button type="button" class="ih-act-btn" onclick="tapHelperStep(2)"' + (xStep >= 2 ? ' disabled' : '') + '>2. Solve Chunks</button>' +
+                        '</div>';
+                    html += '<div class="ih-row">' +
+                        '<span class="ih-box' + (xStep >= 1 ? ' is-lit' : '') + '"><span>' + (xStep >= 2 ? h.v1 : (xStep >= 1 ? (h.p1 + ' \u00d7 ' + h.b) : (h.a + ' \u00d7 ' + h.b))) + '</span><small>' + (xStep >= 1 ? (h.p1 + ' \u00d7 ' + h.b) : 'Whole') + '</small></span>' +
+                        '<span class="ih-box' + (xStep >= 1 ? ' is-lit' : '') + '"><span>' + (xStep >= 2 ? (sOp + ' ' + h.v2) : (xStep >= 1 ? (sOp + ' ' + h.p2 + ' \u00d7 ' + h.b) : '?')) + '</span><small>' + (xStep >= 1 ? (sOp + ' ' + h.p2 + ' \u00d7 ' + h.b) : 'Split') + '</small></span>' +
+                        '<span class="ih-box is-rem"><span>?</span><small>Answer</small></span>' +
+                        '</div>';
+                    var sCap = xStep === 0
+                        ? 'Tap <b>1. Split ' + h.a + ' \u00d7 ' + h.b + '</b> to break it into easy chunks!'
+                        : (xStep === 1
+                            ? 'Split <b>' + h.a + '</b> into <b>' + h.p1 + ' ' + sOp + ' ' + h.p2 + '</b>! Now tap <b>2. Solve Chunks</b>.'
+                            : 'Put the chunks together: <b>' + h.v1 + ' ' + sOp + ' ' + h.v2 + ' = ?</b>');
+                    html += '<div class="col-cap">' + sCap + '</div>';
+                }
             }
             card.innerHTML = html;
         }
@@ -7391,7 +7469,8 @@
                     timejump: ['\u23F1\uFE0F Jump Clock', '\u23F1\uFE0F Hide Clock'],
                     money: ['\uD83D\uDCB6 Count Change', '\uD83D\uDCB6 Hide Change'],
                     measure: ['\u2696\uFE0F Unit Bar', '\u2696\uFE0F Hide Units'],
-                    balance: ['\uD83E\uDDE9 Part-Whole', '\uD83E\uDDE9 Hide Bar']
+                    balance: ['\uD83E\uDDE9 Part-Whole', '\uD83E\uDDE9 Hide Bar'],
+                    mult: ['\uD83E\uDDF1 Break It', '\uD83E\uDDF1 Hide Break']
                 };
                 var pair = btnLabels[activeColPad.kind] || ['\uD83D\uDCDD Helper', '\uD83D\uDCDD Hide'];
                 var hMax = activeColPad.kind === 'divrem' ? 1 : 2;

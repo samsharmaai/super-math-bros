@@ -2375,6 +2375,119 @@
             box-shadow: 0 4px 0 #92400e;
         }
         .collection-menu-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #92400e; }
+        .tables-menu-btn {
+            background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+            color: #ffffff;
+            border-color: #065f46;
+            box-shadow: 0 4px 0 #047857;
+            text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+        }
+        .tables-menu-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #047857; }
+        .tt-box { max-width: 560px; }
+        .tt-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin: 10px 0 12px;
+        }
+        .tt-tab {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 9px;
+            padding: 8px 10px;
+            border: 3px solid #1e293b;
+            border-radius: 10px;
+            background: #24324a;
+            color: #e2e8f0;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #0f172a;
+            touch-action: manipulation;
+        }
+        .tt-tab.is-focus {
+            background: #422006;
+            border-color: #b45309;
+            color: #fde68a;
+        }
+        .tt-tab.is-on {
+            background: linear-gradient(180deg, #ffe84d 0%, #f5b700 100%);
+            color: #141a29;
+            border-color: #000000;
+            box-shadow: 0 3px 0 #92400e;
+        }
+        .tt-tab:active { transform: translateY(2px); }
+        .tt-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 0 0 12px;
+            flex-wrap: wrap;
+        }
+        .tt-hint {
+            margin: 0;
+            font-size: 8.5px;
+            color: #fde68a;
+            line-height: 1.5;
+            text-align: left;
+        }
+        .tt-quiz-btn {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 8.5px;
+            padding: 8px 12px;
+            border: 3px solid #1e3a8a;
+            border-radius: 10px;
+            background: #1d4ed8;
+            color: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #1e3a8a;
+            touch-action: manipulation;
+        }
+        .tt-quiz-btn.is-on {
+            background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+            border-color: #065f46;
+            box-shadow: 0 3px 0 #047857;
+            color: #052e16;
+        }
+        .tt-quiz-btn:active { transform: translateY(2px); }
+        .tt-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            margin: 0 0 14px;
+        }
+        .tt-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border: 3px solid #334155;
+            border-radius: 10px;
+            background: #17233a;
+            color: #f8fafc;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 10px;
+            cursor: default;
+            text-align: left;
+            touch-action: manipulation;
+        }
+        .tt-row.is-quiz {
+            cursor: pointer;
+            border-color: #3b82f6;
+            background: #1e2f52;
+        }
+        .tt-row.is-quiz:active { transform: translateY(1px); }
+        .tt-row.is-revealed {
+            border-color: #10b981;
+            background: #064e3b;
+        }
+        .tt-eq { color: #e2e8f0; }
+        .tt-ans { color: #ffe84d; }
+        .tt-row.is-quiz .tt-ans { color: #93c5fd; }
+        .tt-row.is-revealed .tt-ans { color: #6ee7b7; }
+        @media (max-width: 420px) {
+            .tt-tab { font-size: 8px; padding: 7px 8px; }
+            .tt-row { font-size: 9px; padding: 9px 10px; }
+        }
 
         .surprise-test-note {
             position: fixed; top: 4px; left: 50%; transform: translateX(-50%);
@@ -3347,8 +3460,9 @@
             <button id="loginBtn" class="login-btn" onclick="appLogin()">LOGIN & PLAY</button>
             <button class="guest-btn" onclick="playAsGuest()">PLAY AS GUEST</button>
             <p class="account-note">Playing as guest keeps progress on this device only. Log in with the same email on every phone and tablet to share friends, coins, and streak.</p>
-            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-05b</p>
+            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-05c</p>
             <button type="button" class="guest-btn collection-menu-btn" onclick="openCollection()">CHARACTER COLLECTION</button>
+            <button type="button" class="guest-btn collection-menu-btn tables-menu-btn" onclick="openTimesTables()">× TIMES TABLES STUDY</button>
 
             <div id="login-status" role="status" aria-live="polite"></div>
             <div id="login-error" role="alert"></div>
@@ -3830,6 +3944,20 @@
             <p class="collection-hint" id="collectionHint"></p>
             <div class="collection-grid" id="collectionGrid"></div>
             <button type="button" class="continue-btn" id="collectionClose" onclick="closeCollection()">CLOSE</button>
+        </div>
+    </div>
+
+    <div id="timesTablesOverlay" class="collection-overlay" hidden onclick="closeTimesTables()">
+        <div class="collection-box tt-box" role="dialog" aria-modal="true" aria-labelledby="ttTitle" onclick="event.stopPropagation()">
+            <button type="button" class="modal-close-x" onclick="closeTimesTables()" aria-label="Close times tables">✕</button>
+            <div class="collection-title" id="ttTitle">TIMES TABLES</div>
+            <div class="tt-tabs" id="ttTabs" role="tablist"></div>
+            <div class="tt-toolbar">
+                <p class="tt-hint" id="ttHint">★ = Focus tables</p>
+                <button type="button" class="tt-quiz-btn" id="ttQuizBtn" onclick="toggleTimesTableQuiz()">🧠 QUIZ: OFF</button>
+            </div>
+            <div class="tt-grid" id="ttGrid"></div>
+            <button type="button" class="continue-btn" id="ttClose" onclick="closeTimesTables()">CLOSE</button>
         </div>
     </div>
 
@@ -4391,7 +4519,7 @@
         var serverSeen = false;
         var extraCloudDocs = [];
         var cloudStatusText = '';
-        var APP_BUILD = '2026-12-05b';
+        var APP_BUILD = '2026-12-05c';
         var latestKnownBuild = '';
         var playMode = 'classic';
         var pendingTestChoice = null;
@@ -13198,6 +13326,74 @@
             if (el) el.hidden = true;
         }
 
+        var ttSelected = 8;
+        var ttQuizMode = false;
+        var ttRevealed = {};
+        var TT_FOCUS = { 6: true, 7: true, 8: true, 12: true };
+
+        function renderTimesTables() {
+            var tabsEl = document.getElementById('ttTabs');
+            var gridEl = document.getElementById('ttGrid');
+            var quizBtn = document.getElementById('ttQuizBtn');
+            var hintEl = document.getElementById('ttHint');
+            var tabsHtml = '';
+            var gridHtml = '';
+            var n, m, isFocus, isOn, shown, cls;
+            for (n = 2; n <= 12; n++) {
+                isFocus = !!TT_FOCUS[n];
+                isOn = n === ttSelected;
+                cls = 'tt-tab' + (isFocus ? ' is-focus' : '') + (isOn ? ' is-on' : '');
+                tabsHtml += '<button type="button" class="' + cls + '" role="tab" aria-selected="' + (isOn ? 'true' : 'false') + '" onclick="selectTimesTable(' + n + ')">' + (isFocus ? '\u2605' : '') + n + '\u00d7</button>';
+            }
+            if (tabsEl) tabsEl.innerHTML = tabsHtml;
+            if (quizBtn) {
+                quizBtn.textContent = ttQuizMode ? '\ud83e\udde0 QUIZ: ON' : '\ud83e\udde0 QUIZ: OFF';
+                quizBtn.classList.toggle('is-on', ttQuizMode);
+            }
+            if (hintEl) {
+                hintEl.textContent = ttQuizMode ? 'Tap any row to check' : '\u2605 = Focus tables (6\u00d7, 7\u00d7, 8\u00d7, 12\u00d7)';
+            }
+            for (m = 1; m <= 12; m++) {
+                shown = !ttQuizMode || !!ttRevealed[m];
+                cls = 'tt-row' + (ttQuizMode ? ' is-quiz' : '') + (ttQuizMode && shown ? ' is-revealed' : '');
+                gridHtml += '<button type="button" class="' + cls + '" onclick="flipTimesTableRow(' + m + ')"><span class="tt-eq">' + ttSelected + ' \u00d7 ' + m + ' =</span><span class="tt-ans">' + (shown ? (ttSelected * m) : '?') + '</span></button>';
+            }
+            if (gridEl) gridEl.innerHTML = gridHtml;
+        }
+
+        function selectTimesTable(n) {
+            ttSelected = n;
+            ttRevealed = {};
+            renderTimesTables();
+        }
+
+        function toggleTimesTableQuiz() {
+            ttQuizMode = !ttQuizMode;
+            ttRevealed = {};
+            renderTimesTables();
+        }
+
+        function flipTimesTableRow(m) {
+            if (!ttQuizMode) return;
+            ttRevealed[m] = !ttRevealed[m];
+            renderTimesTables();
+        }
+
+        function openTimesTables() {
+            try {
+                renderTimesTables();
+                var el = document.getElementById('timesTablesOverlay');
+                if (el) el.hidden = false;
+                var btn = document.getElementById('ttClose');
+                if (btn && btn.focus) btn.focus();
+            } catch (e) {}
+        }
+
+        function closeTimesTables() {
+            var el = document.getElementById('timesTablesOverlay');
+            if (el) el.hidden = true;
+        }
+
         function closeSurprise() {
             var el = document.getElementById('surpriseOverlay');
             if (el) el.hidden = true;
@@ -14230,6 +14426,7 @@
             closeTopMenus();
             closeSurprise();
             closeCollection();
+            closeTimesTables();
             closeQuests();
         });
 

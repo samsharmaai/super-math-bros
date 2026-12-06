@@ -3460,7 +3460,7 @@
             <button id="loginBtn" class="login-btn" onclick="appLogin()">LOGIN & PLAY</button>
             <button class="guest-btn" onclick="playAsGuest()">PLAY AS GUEST</button>
             <p class="account-note">Playing as guest keeps progress on this device only. Log in with the same email on every phone and tablet to share friends, coins, and streak.</p>
-            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-05c</p>
+            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-06a</p>
             <button type="button" class="guest-btn collection-menu-btn" onclick="openCollection()">CHARACTER COLLECTION</button>
             <button type="button" class="guest-btn collection-menu-btn tables-menu-btn" onclick="openTimesTables()">× TIMES TABLES STUDY</button>
 
@@ -4519,7 +4519,7 @@
         var serverSeen = false;
         var extraCloudDocs = [];
         var cloudStatusText = '';
-        var APP_BUILD = '2026-12-05c';
+        var APP_BUILD = '2026-12-06a';
         var latestKnownBuild = '';
         var playMode = 'classic';
         var pendingTestChoice = null;
@@ -7051,7 +7051,24 @@
                 }
             }
             function makeMultSplit(a, b) {
-                var splitFactor, other, p1, p2, op;
+                var splitFactor, other, p1, p2, op, big, small, ones;
+                big = Math.max(a, b);
+                small = Math.min(a, b);
+                if (big > 12 && small >= 2 && small <= 9 && big <= 99 && big % 10 !== 0) {
+                    splitFactor = big;
+                    other = small;
+                    ones = big % 10;
+                    if (ones >= 5) {
+                        p1 = Math.ceil(big / 10) * 10;
+                        p2 = p1 - big;
+                        op = '-';
+                    } else {
+                        p1 = Math.floor(big / 10) * 10;
+                        p2 = ones;
+                        op = '+';
+                    }
+                    return { kind: 'mult', mode: 'split', a: splitFactor, b: other, p1: p1, p2: p2, op: op, v1: p1 * other, v2: p2 * other };
+                }
                 if (a === 12 || b === 12) {
                     splitFactor = 12; other = a === 12 ? b : a; p1 = 10; p2 = 2; op = '+';
                 } else if (a === 9 || b === 9) {
@@ -7078,15 +7095,17 @@
                 var sa = parseInt(twoTeamSub[1], 10), sb = parseInt(twoTeamSub[2], 10), se = parseInt(twoTeamSub[3], 10);
                 return { kind: 'mult', mode: 'twoStep', a: sa, b: sb, prod: sa * sb, op: '-', extra: se };
             }
-            if (rawQ.indexOf('\u2610') === -1) {
+            if (rawQ.indexOf('\u2610') === -1 && !/shortcut|in your head.*and then/i.test(rawQ)) {
                 var directMul = rawQ.match(/\b(\d+)\s*\u00d7\s*(\d+)\b/);
                 if (directMul) {
                     var ma = parseInt(directMul[1], 10), mb = parseInt(directMul[2], 10);
-                    if (ma >= 3 && mb >= 3 && ma <= 12 && mb <= 12) return makeMultSplit(ma, mb);
+                    if ((ma >= 3 && mb >= 3 && ma <= 12 && mb <= 12) || (Math.min(ma, mb) >= 2 && Math.min(ma, mb) <= 9 && Math.max(ma, mb) > 12 && Math.max(ma, mb) <= 99 && Math.max(ma, mb) % 10 !== 0)) {
+                        return makeMultSplit(ma, mb);
+                    }
                 }
                 if (cat.indexOf('multi') !== -1) {
                     var mNums = (rawQ.match(/\b\d+\b/g) || []).map(function (s) { return parseInt(s, 10); });
-                    if (mNums.length === 2 && mNums[0] >= 3 && mNums[1] >= 3 && mNums[0] <= 12 && mNums[1] <= 12) {
+                    if (mNums.length === 2 && ((mNums[0] >= 3 && mNums[1] >= 3 && mNums[0] <= 12 && mNums[1] <= 12) || (Math.min(mNums[0], mNums[1]) >= 2 && Math.min(mNums[0], mNums[1]) <= 9 && Math.max(mNums[0], mNums[1]) > 12 && Math.max(mNums[0], mNums[1]) <= 99 && Math.max(mNums[0], mNums[1]) % 10 !== 0))) {
                         return makeMultSplit(mNums[0], mNums[1]);
                     }
                 }
@@ -7465,10 +7484,19 @@
                     }
                     html += '<span class="ih-node">' + fmtCentsHelper(h.paidC) + '</span></div>';
                 }
+                var mTrick = '';
+                if (h.mode === 'multi' && h.unitC >= 15 && h.unitC < 100 && (h.unitC % 10) >= 5) {
+                    var upC = Math.ceil(h.unitC / 10) * 10;
+                    var diffC = upC - h.unitC;
+                    var hiC = h.qty * upC;
+                    var backC = h.qty * diffC;
+                    var subTotC = h.qty * h.unitC;
+                    mTrick = 'Mental trick: <b>' + h.qty + ' \u00d7 ' + upC + 'c = ' + hiC + 'c</b>, minus <b>' + h.qty + ' \u00d7 ' + diffC + 'c (' + backC + 'c) = ' + fmtCentsHelper(subTotC) + '</b>' + (h.extraC > 0 ? (' + ' + fmtCentsHelper(h.extraC) + ' = <b>' + fmtCentsHelper(h.totalC) + '</b>') : '') + '. ';
+                }
                 var mCap = mStep === 0
-                    ? 'Tap <b>1. Total Cost</b> to add up everything you bought first!'
+                    ? 'Tap <b>1. Total Cost</b> to work out everything you bought first!'
                     : (mStep === 1
-                        ? 'Total cost is <b>' + fmtCentsHelper(h.totalC) + '</b>. Now tap <b>2. Count Up</b> to find change from <b>' + fmtCentsHelper(h.paidC) + '</b>!'
+                        ? (mTrick ? (mTrick + 'Now tap <b>2. Count Up</b> to ' + fmtCentsHelper(h.paidC) + '!') : ('Total cost is <b>' + fmtCentsHelper(h.totalC) + '</b>. Now tap <b>2. Count Up</b> to find change from <b>' + fmtCentsHelper(h.paidC) + '</b>!'))
                         : (toNextEuro > 0 && extraEuros > 0
                             ? 'Add the jumps: <b>' + toNextEuro + 'c + ' + fmtCentsHelper(extraEuros) + ' = ?</b>'
                             : 'Count up from <b>' + fmtCentsHelper(h.totalC) + '</b> to <b>' + fmtCentsHelper(h.paidC) + '</b> (<b>' + h.paidC + 'c \u2212 ' + h.totalC + 'c = ?</b>)'));
@@ -7554,19 +7582,20 @@
                     html += '<div class="col-cap">' + tsCap + '</div>';
                 } else {
                     var sOp = h.op === '-' ? '\u2212' : '+';
+                    var isRoundUp = h.op === '-' && h.a > 12;
                     html += '<div class="ih-acts">' +
-                        '<button type="button" class="ih-act-btn" onclick="tapHelperStep(1)"' + (xStep >= 1 ? ' disabled' : '') + '>1. Split ' + h.a + ' \u00d7 ' + h.b + '</button>' +
+                        '<button type="button" class="ih-act-btn" onclick="tapHelperStep(1)"' + (xStep >= 1 ? ' disabled' : '') + '>' + (isRoundUp ? ('1. Round ' + h.a + ' \u2192 ' + h.p1) : ('1. Split ' + h.a + ' \u00d7 ' + h.b)) + '</button>' +
                         '<button type="button" class="ih-act-btn" onclick="tapHelperStep(2)"' + (xStep >= 2 ? ' disabled' : '') + '>2. Solve Chunks</button>' +
                         '</div>';
                     html += '<div class="ih-row">' +
                         '<span class="ih-box' + (xStep >= 1 ? ' is-lit' : '') + '"><span>' + (xStep >= 2 ? h.v1 : (xStep >= 1 ? (h.p1 + ' \u00d7 ' + h.b) : (h.a + ' \u00d7 ' + h.b))) + '</span><small>' + (xStep >= 1 ? (h.p1 + ' \u00d7 ' + h.b) : 'Whole') + '</small></span>' +
-                        '<span class="ih-box' + (xStep >= 1 ? ' is-lit' : '') + '"><span>' + (xStep >= 2 ? (sOp + ' ' + h.v2) : (xStep >= 1 ? (sOp + ' ' + h.p2 + ' \u00d7 ' + h.b) : '?')) + '</span><small>' + (xStep >= 1 ? (sOp + ' ' + h.p2 + ' \u00d7 ' + h.b) : 'Split') + '</small></span>' +
+                        '<span class="ih-box' + (xStep >= 1 ? ' is-lit' : '') + '"><span>' + (xStep >= 2 ? (sOp + ' ' + h.v2) : (xStep >= 1 ? (sOp + ' ' + h.p2 + ' \u00d7 ' + h.b) : '?')) + '</span><small>' + (xStep >= 1 ? (sOp + ' ' + h.p2 + ' \u00d7 ' + h.b) : (isRoundUp ? 'Take Back' : 'Split')) + '</small></span>' +
                         '<span class="ih-box is-rem"><span>?</span><small>Answer</small></span>' +
                         '</div>';
                     var sCap = xStep === 0
-                        ? 'Tap <b>1. Split ' + h.a + ' \u00d7 ' + h.b + '</b> to break it into easy chunks!'
+                        ? (isRoundUp ? ('Tap <b>1. Round ' + h.a + ' \u2192 ' + h.p1 + '</b> to make an easy tens jump!') : ('Tap <b>1. Split ' + h.a + ' \u00d7 ' + h.b + '</b> to break it into easy chunks!'))
                         : (xStep === 1
-                            ? 'Split <b>' + h.a + '</b> into <b>' + h.p1 + ' ' + sOp + ' ' + h.p2 + '</b>! Now tap <b>2. Solve Chunks</b>.'
+                            ? (isRoundUp ? ('Round <b>' + h.a + '</b> up to <b>' + h.p1 + '</b>, then take back <b>' + h.p2 + ' \u00d7 ' + h.b + '</b>! Tap <b>2. Solve Chunks</b>.') : ('Split <b>' + h.a + '</b> into <b>' + h.p1 + ' ' + sOp + ' ' + h.p2 + '</b>! Now tap <b>2. Solve Chunks</b>.'))
                             : 'Put the chunks together: <b>' + h.v1 + ' ' + sOp + ' ' + h.v2 + ' = ?</b>');
                     html += '<div class="col-cap">' + sCap + '</div>';
                 }
@@ -7945,12 +7974,12 @@
             { id:'t38', t:2, s:'num', cat:'Patterns', q:'What comes next in this pattern?  95, 86, 77, 68, ☐', opts:['57','58','59','60'], ans:'59', cue:'Rough sheet: find the gap  <code>95 − 86 = ___</code>', hint:'Subtract 9 each time.' },
             { id:'t39', t:2, s:'num', cat:'Patterns', q:'What comes next in this pattern?  3, 6, 12, 24, ☐', opts:['30','36','42','48'], ans:'48', hint:'Each number is doubled (× 2).' },
 
-            { id:'t40', t:2, s:'meas', cat:'Money', q:'Liam buys 3 notebooks at 45c each. He pays with a €2 coin. How much change does he get?', opts:['€1.35','55c','65c','€1.55'], ans:'65c', trap:'€1.35', trapMsg:'€1.35 is Step 1 (cost of 3 notebooks). Now subtract €1.35 from €2.00!', cue:'Step 1:  <code>45c × 3 = ___</code>   →   Step 2:  <code>200c − ___</code>', hint:'3 × 45c = 135c (€1.35). Subtract 135c from 200c.' },
+            { id:'t40', t:2, s:'meas', cat:'Money', q:'Liam buys 3 notebooks at 45c each. He pays with a €2 coin. How much change does he get?', opts:['€1.35','55c','65c','€1.55'], ans:'65c', trap:'€1.35', trapMsg:'€1.35 is Step 1 (cost of 3 notebooks). Now subtract €1.35 from €2.00!', cue:'Step 1:  <code>3 × 50c − 15c = ___</code>   →   Step 2:  <code>200c − ___</code>', hint:'Round 45c up to 50c: 3 × 50c = 150c, minus 3 × 5c (15c) = 135c (€1.35). Change from €2.00 is 65c.' },
             { id:'t41', t:3, s:'meas', cat:'Money', q:'Nora buys 2 pencils at 35c each and a ruler for €1.10. She pays with €2.00. How much change?', opts:['€1.80','20c','30c','55c'], ans:'20c', trap:'€1.80', trapMsg:'€1.80 is the total cost — now take €1.80 from €2.00 for the change!', cue:'Step 1:  <code>35c + 35c + 110c = ___</code>   →   Step 2:  <code>200c − ___</code>', hint:'70c + €1.10 = €1.80. Change from €2.00 is 20c.' },
             { id:'t42', t:2, s:'meas', cat:'Money', q:'Evan buys 4 apples at 40c each and pays with a €5 note. How much change does he get?', opts:['€1.60','€3.40','€3.60','€4.60'], ans:'€3.40', trap:'€1.60', trapMsg:'€1.60 is the cost of the 4 apples — now subtract from €5.00!', cue:'Step 1:  <code>4 × 40c = ___</code>   →   Step 2:  <code>€5.00 − ___</code>', hint:'4 × 40c = €1.60. From €1.60 to €5.00 is €3.40.' },
             { id:'t43', t:3, s:'meas', cat:'Money', q:'A comic costs €3.45 and a sticker pack costs 85c. You pay with €5.00. How much change?', opts:['€4.30','60c','70c','80c'], ans:'70c', trap:'€4.30', trapMsg:'€4.30 is the total bill — subtract €4.30 from €5.00!', cue:'Step 1:  <code>€3.45 + €0.85 = ___</code>   →   Step 2:  <code>€5.00 − ___</code>', hint:'€3.45 + 85c = €4.30. Then €5.00 − €4.30.' },
             { id:'t44', t:3, s:'meas', cat:'Money', q:'Two cinema tickets cost €3.20 each. Dad pays with a €10 note. How much change?', opts:['€6.40','€3.60','€4.60','€6.80'], ans:'€3.60', trap:'€6.40', trapMsg:'€6.40 is the price of 2 tickets! Subtract €6.40 from €10.00.', cue:'Step 1:  <code>€3.20 × 2 = ___</code>   →   Step 2:  <code>€10.00 − ___</code>', hint:'Double €3.20 is €6.40. From €6.40 to €10.00 is €3.60.' },
-            { id:'t45', t:3, s:'meas', cat:'Money', q:'Three granola bars cost 75c each. You pay with €5.00. How much change do you get?', opts:['€2.25','€2.75','€3.25','€4.25'], ans:'€2.75', trap:'€2.25', trapMsg:'€2.25 is the cost of 3 bars — subtract €2.25 from €5.00!', cue:'Step 1:  <code>75c × 3 = ___</code>   →   Step 2:  <code>€5.00 − ___</code>', hint:'3 × 75c = €2.25. €5.00 − €2.25 = €2.75.' },
+            { id:'t45', t:3, s:'meas', cat:'Money', q:'Three granola bars cost 75c each. You pay with €5.00. How much change do you get?', opts:['€2.25','€2.75','€3.25','€4.25'], ans:'€2.75', trap:'€2.25', trapMsg:'€2.25 is the cost of 3 bars — subtract €2.25 from €5.00!', cue:'Step 1:  <code>3 × 80c − 15c = ___</code>   →   Step 2:  <code>€5.00 − ___</code>', hint:'Round 75c up to 80c: 3 × 80c = 240c, minus 3 × 5c (15c) = 225c (€2.25). Change from €5.00 is €2.75.' },
             { id:'t46', t:2, s:'meas', cat:'Money', q:'A sandwich costs €2.80 and a juice costs €1.45. What is the total cost?', opts:['€3.25','€4.15','€4.25','€4.35'], ans:'€4.25', cue:'Write in columns:  <code>€2.80 + €1.45</code>', hint:'€2.80 + €1.00 = €3.80, then add 45c.' },
             { id:'t47', t:2, s:'meas', cat:'Money', q:'How many 20c coins make €2.40?', opts:['10','11','12','14'], ans:'12', cue:'Rough sheet:  <code>5 × 20c = €1.00</code>', hint:'€2.00 needs 10 coins and 40c needs 2 more coins.' },
             { id:'t48', t:2, s:'meas', cat:'Time', q:'A bus leaves at the time shown on this clock. The journey takes 35 minutes. What time does it arrive?', opts:['3:15','3:20','3:25','2:80'], ans:'3:20', diagram:{ type:'clock', h:2, m:45 }, cue:'Jump to the hour:  <code>2:45 + 15m = 3:00</code>  → add remaining 20m', hint:'15 mins brings 2:45 to 3:00, leaving 20 mins past 3.' },
@@ -8098,11 +8127,11 @@
             { id:'t188', t:2, s:'num', cat:'Fractions', q:'What is 1/8 of 24?', opts:['3','4','6','8'], ans:'3', trap:'8', trapMsg:'Split 24 into 8 equal groups (24 ÷ 8 = 3)!', cue:'<code>24 ÷ 8 = ___</code>', hint:'Think: 8 × ? = 24.' },
             { id:'t189', t:3, s:'num', cat:'Fractions', q:'What is 3/8 of 24?', opts:['3','6','9','12'], ans:'9', trap:'3', trapMsg:'3 is 1/8 of 24! Multiply by 3 to find 3/8.', cue:'Step 1:  <code>24 ÷ 8 = ___</code>   →   Step 2:  <code>___ × 3</code>', hint:'Find 1/8 of 24 (= 3), then multiply by 3.' },
 
-            { id:'t190', t:2, s:'meas', cat:'Money', q:'Mia buys 3 stickers at 35c each. She pays with €2.00. How much change does she get?', opts:['€1.05','95c','85c','€1.15'], ans:'95c', trap:'€1.05', trapMsg:'€1.05 is the total cost — subtract €1.05 from €2.00 to find the change!', cue:'Step 1:  <code>3 × 35c = €1.05</code>   →   Step 2:  <code>€2.00 − €1.05</code>', hint:'3 × 35c = €1.05. Count up 95c from €1.05 to €2.00.' },
-            { id:'t191', t:3, s:'meas', cat:'Money', q:'Leo buys 4 buns at 45c each and pays with €5.00. How much change does he get?', opts:['€1.80','€3.20','€3.40','€2.20'], ans:'€3.20', trap:'€1.80', trapMsg:'€1.80 is the cost of the 4 buns! Subtract €1.80 from €5.00.', cue:'Step 1:  <code>4 × 45c = €1.80</code>   →   Step 2:  <code>€5.00 − €1.80</code>', hint:'4 × 45c = 180c (€1.80). From €1.80 to €2.00 is 20c, plus €3.00 = €3.20.' },
+            { id:'t190', t:2, s:'meas', cat:'Money', q:'Mia buys 3 stickers at 35c each. She pays with €2.00. How much change does she get?', opts:['€1.05','95c','85c','€1.15'], ans:'95c', trap:'€1.05', trapMsg:'€1.05 is the total cost — subtract €1.05 from €2.00 to find the change!', cue:'Step 1:  <code>3 × 40c − 15c = €1.05</code>   →   Step 2:  <code>€2.00 − €1.05</code>', hint:'Round 35c up to 40c: 3 × 40c = 120c, minus 3 × 5c (15c) = 105c (€1.05). Count up 95c to €2.00.' },
+            { id:'t191', t:3, s:'meas', cat:'Money', q:'Leo buys 4 buns at 45c each and pays with €5.00. How much change does he get?', opts:['€1.80','€3.20','€3.40','€2.20'], ans:'€3.20', trap:'€1.80', trapMsg:'€1.80 is the cost of the 4 buns! Subtract €1.80 from €5.00.', cue:'Step 1:  <code>4 × 50c − 20c = €1.80</code>   →   Step 2:  <code>€5.00 − €1.80</code>', hint:'Round 45c up to 50c: 4 × 50c = 200c, minus 4 × 5c (20c) = 180c (€1.80). From €1.80 to €5.00 is €3.20.' },
             { id:'t192', t:2, s:'meas', cat:'Money', q:'Ava buys 2 juice boxes at 65c each. She pays with €2.00. How much change?', opts:['€1.30','60c','70c','80c'], ans:'70c', trap:'€1.30', trapMsg:'€1.30 is the total cost — now count up from €1.30 to €2.00!', cue:'Step 1:  <code>2 × 65c = €1.30</code>   →   Step 2:  <code>€2.00 − €1.30</code>', hint:'65c + 65c = €1.30. Count up 70c to reach €2.00.' },
             { id:'t193', t:3, s:'meas', cat:'Money', q:'A book costs €4.35 and a bookmark costs 45c. You pay with €5.00. How much change?', opts:['20c','30c','€4.80','25c'], ans:'20c', trap:'€4.80', trapMsg:'€4.80 is the total cost — subtract it from €5.00!', cue:'Step 1:  <code>€4.35 + 45c = €4.80</code>   →   Step 2:  <code>€5.00 − €4.80</code>', hint:'€4.35 + 45c = €4.80. That leaves 20c change from €5.00.' },
-            { id:'t194', t:2, s:'meas', cat:'Money', q:'Noah buys 3 pencils at 55c each and pays with €2.00. How much change does he get?', opts:['€1.65','45c','35c','25c'], ans:'35c', trap:'€1.65', trapMsg:'€1.65 is the cost of 3 pencils! Now subtract from €2.00.', cue:'Step 1:  <code>3 × 55c = €1.65</code>   →   Step 2:  <code>€2.00 − €1.65</code>', hint:'3 × 55c = 165c (€1.65). Count up 35c to reach €2.00.' },
+            { id:'t194', t:2, s:'meas', cat:'Money', q:'Noah buys 3 pencils at 55c each and pays with €2.00. How much change does he get?', opts:['€1.65','45c','35c','25c'], ans:'35c', trap:'€1.65', trapMsg:'€1.65 is the cost of 3 pencils! Now subtract from €2.00.', cue:'Step 1:  <code>3 × 60c − 15c = €1.65</code>   →   Step 2:  <code>€2.00 − €1.65</code>', hint:'Round 55c up to 60c: 3 × 60c = 180c, minus 3 × 5c (15c) = 165c (€1.65). Count up 35c to €2.00.' },
             { id:'t195', t:3, s:'meas', cat:'Money', q:'Two cinema snacks cost €2.40 each. Dad pays with €10.00. How much change?', opts:['€4.80','€5.20','€5.40','€6.20'], ans:'€5.20', trap:'€4.80', trapMsg:'€4.80 is the total cost — count up from €4.80 to €10.00!', cue:'Step 1:  <code>2 × €2.40 = €4.80</code>   →   Step 2:  <code>€10.00 − €4.80</code>', hint:'€2.40 + €2.40 = €4.80. Add 20c to €5.00, then + €5.00 = €5.20.' },
             { id:'t196', t:2, s:'meas', cat:'Money', q:'How many 50c coins make €4.50?', opts:['7','8','9','10'], ans:'9', cue:'Rough sheet:  <code>2 coins = €1</code>  →  <code>€4 = 8 coins</code>  +  <code>1 more</code>', hint:'Two 50c coins make €1, so €4 takes 8 coins, plus 1 more for 50c.' },
 
@@ -8152,7 +8181,39 @@
             { id:'t234', t:2, s:'data', cat:'Shapes', q:'How many lines of symmetry does a SQUARE have?', opts:['1','2','4','8'], ans:'4', hint:'Vertical, horizontal, and both diagonals = 4 lines of symmetry.' },
             { id:'t235', t:2, s:'data', cat:'Shapes', q:'How many VERTICES (corners) does a cube have?', opts:['6','8','10','12'], ans:'8', diagram:{ type:'shape', kind:'cube' }, hint:'4 corners on the top face + 4 corners on the bottom face = 8.' },
             { id:'t236', t:2, s:'data', cat:'Shapes', q:'How many curved surfaces does a CYLINDER have?', opts:['0','1','2','3'], ans:'1', diagram:{ type:'shape', kind:'cyl' }, hint:'One smooth curved side wraps around between the 2 flat circular ends.' },
-            { id:'t237', t:2, s:'data', cat:'Shapes', q:'A 3D shape with 2 triangular ends and 3 rectangular faces is called a...', opts:['Cube','Pyramid','Triangular prism','Cylinder'], ans:'Triangular prism', diagram:{ type:'shape', kind:'prism' }, hint:'Think of a tent or a Toblerone box — a triangular prism!' }
+            { id:'t237', t:2, s:'data', cat:'Shapes', q:'A 3D shape with 2 triangular ends and 3 rectangular faces is called a...', opts:['Cube','Pyramid','Triangular prism','Cylinder'], ans:'Triangular prism', diagram:{ type:'shape', kind:'prism' }, hint:'Think of a tent or a Toblerone box — a triangular prism!' },
+
+            { id:'t238', t:2, s:'num', cat:'Multiplication', q:'Which mental shortcut solves 3 × 35?', opts:['3 × 40 − 15','3 × 40 + 15','3 × 40 − 5','3 × 30 − 15'], ans:'3 × 40 − 15', trap:'3 × 40 + 15', trapMsg:'We rounded 35 UP by 5 (3 times = 15 extra), so take 15 AWAY!', hint:'35 is 5 less than 40. Do 3 × 40, then take away 3 × 5 (15).' },
+            { id:'t239', t:2, s:'num', cat:'Multiplication', q:'To work out 4 × 19 in your head, do 4 × 20 = 80 and then...', opts:['Subtract 4','Add 4','Subtract 1','Subtract 19'], ans:'Subtract 4', trap:'Subtract 1', trapMsg:'We added 1 to 19 FOUR times, so we must take away 4 × 1 = 4!', hint:'19 is 1 less than 20, and there are 4 groups, so take away 4.' },
+            { id:'t240', t:2, s:'num', cat:'Multiplication', q:'Which mental shortcut solves 3 × 45?', opts:['3 × 50 − 15','3 × 50 + 15','3 × 50 − 5','3 × 40 − 15'], ans:'3 × 50 − 15', trap:'3 × 50 − 5', trapMsg:'You rounded 45 up by 5 THREE times — take away 3 × 5 = 15!', hint:'45 is 5 less than 50. Do 3 × 50 = 150, then take back 3 × 5 = 15.' },
+            { id:'t241', t:2, s:'num', cat:'Multiplication', q:'To work out 5 × 29 in your head, do 5 × 30 = 150 and then...', opts:['Subtract 5','Add 5','Subtract 1','Subtract 15'], ans:'Subtract 5', trap:'Add 5', trapMsg:'30 is bigger than 29, so 5 × 30 is 5 too big — subtract 5!', hint:'5 × 29 is 5 less than 5 × 30.' },
+            { id:'t242', t:2, s:'num', cat:'Addition', q:'Which mental shortcut solves 47 + 29?', opts:['47 + 30 − 1','47 + 30 + 1','47 + 20 − 1','47 + 30 − 9'], ans:'47 + 30 − 1', trap:'47 + 30 + 1', trapMsg:'Adding 30 adds 1 too many, so take 1 back!', hint:'29 is 1 less than 30. Add 30, then subtract 1.' },
+            { id:'t243', t:2, s:'num', cat:'Subtraction', q:'To solve 84 − 39 in your head, do 84 − 40 = 44 and then...', opts:['Add 1','Subtract 1','Add 9','Subtract 9'], ans:'Add 1', trap:'Subtract 1', trapMsg:'Taking away 40 took 1 TOO MUCH — give 1 back by adding 1!', hint:'Subtracting 40 takes away 1 extra, so add 1 back to 44.' },
+
+            { id:'t244', t:2, s:'num', cat:'Multiplication', q:'Use rounding to solve: what is 3 × 35?', opts:['105','115','125','135'], ans:'105', trap:'135', trapMsg:'3 × 40 = 120, then SUBTRACT 15 (not add!) → 105.', cue:'Round up:  <code>3 × 40 = 120</code>   →   take back  <code>3 × 5 = 15</code>', hint:'Round 35 up to 40: 3 × 40 = 120, then 120 − 15 = 105.' },
+            { id:'t245', t:2, s:'num', cat:'Multiplication', q:'Use rounding to solve: what is 3 × 45?', opts:['125','135','145','165'], ans:'135', trap:'165', trapMsg:'3 × 50 = 150, then SUBTRACT 15 (not add!) → 135.', cue:'Round up:  <code>3 × 50 = 150</code>   →   take back  <code>3 × 5 = 15</code>', hint:'Round 45 up to 50: 3 × 50 = 150, then 150 − 15 = 135.' },
+            { id:'t246', t:2, s:'num', cat:'Multiplication', q:'Use rounding to solve: what is 4 × 45?', opts:['160','175','180','220'], ans:'180', trap:'220', trapMsg:'4 × 50 = 200, then SUBTRACT 4 × 5 (20) → 180!', cue:'Round up:  <code>4 × 50 = 200</code>   →   take back  <code>4 × 5 = 20</code>', hint:'Round 45 up to 50: 4 × 50 = 200, then 200 − 20 = 180.' },
+            { id:'t247', t:2, s:'num', cat:'Multiplication', q:'What is 4 × 19?', opts:['72','76','79','84'], ans:'76', trap:'84', trapMsg:'4 × 20 = 80, then SUBTRACT 4 (not add!) → 76.', cue:'Round up:  <code>4 × 20 = 80</code>   →   take back  <code>4</code>', hint:'Do 4 × 20 = 80, then subtract 4 to get 76.' },
+            { id:'t248', t:2, s:'num', cat:'Multiplication', q:'What is 3 × 29?', opts:['84','87','89','93'], ans:'87', trap:'93', trapMsg:'3 × 30 = 90, then SUBTRACT 3 (not add!) → 87.', cue:'Round up:  <code>3 × 30 = 90</code>   →   take back  <code>3</code>', hint:'Do 3 × 30 = 90, then subtract 3 to get 87.' },
+            { id:'t249', t:3, s:'num', cat:'Multiplication', q:'What is 5 × 39?', opts:['185','195','199','205'], ans:'195', trap:'205', trapMsg:'5 × 40 = 200, then SUBTRACT 5 (not add!) → 195.', cue:'Round up:  <code>5 × 40 = 200</code>   →   take back  <code>5</code>', hint:'Do 5 × 40 = 200, then subtract 5 to get 195.' },
+            { id:'t250', t:3, s:'num', cat:'Multiplication', q:'What is 3 × 48?', opts:['138','144','146','156'], ans:'144', trap:'156', trapMsg:'3 × 50 = 150, then SUBTRACT 3 × 2 (6) → 144.', cue:'Round up:  <code>3 × 50 = 150</code>   →   take back  <code>3 × 2 = 6</code>', hint:'Round 48 up to 50: 3 × 50 = 150, minus 6 = 144.' },
+            { id:'t251', t:3, s:'num', cat:'Multiplication', q:'What is 4 × 28?', opts:['104','112','116','128'], ans:'112', trap:'128', trapMsg:'4 × 30 = 120, then SUBTRACT 4 × 2 (8) → 112.', cue:'Round up:  <code>4 × 30 = 120</code>   →   take back  <code>4 × 2 = 8</code>', hint:'Round 28 up to 30: 4 × 30 = 120, minus 8 = 112.' },
+            { id:'t252', t:2, s:'num', cat:'Multiplication', q:'A comic costs 35c. How much do 3 comics cost altogether?', opts:['95c','€1.05','€1.15','€1.35'], ans:'€1.05', trap:'€1.35', trapMsg:'3 × 40c = 120c, then subtract 3 × 5c (15c) = 105c (€1.05)!', cue:'Round up:  <code>3 × 40c = 120c</code>   →   take back  <code>15c</code>', hint:'3 × 40c = 120c, minus 15c = 105c, which is €1.05.' },
+            { id:'t253', t:3, s:'num', cat:'Multiplication', q:'What is 3 × 75?', opts:['215','225','235','255'], ans:'225', trap:'255', trapMsg:'3 × 80 = 240, then SUBTRACT 3 × 5 (15) → 225.', cue:'Round up:  <code>3 × 80 = 240</code>   →   take back  <code>15</code>', hint:'Round 75 up to 80: 3 × 80 = 240, minus 15 = 225.' },
+
+            { id:'t254', t:2, s:'num', cat:'Multiplication', q:'Split into tens and ones: what is 3 × 24?', opts:['64','68','72','74'], ans:'72', trap:'64', trapMsg:'Multiply BOTH parts by 3: 3 × 20 = 60 and 3 × 4 = 12 → 72!', cue:'Split:  <code>3 × 20 = 60</code>   +   <code>3 × 4 = 12</code>', hint:'Do 3 × 20 = 60, then 3 × 4 = 12. Add 60 + 12 = 72.' },
+            { id:'t255', t:2, s:'num', cat:'Multiplication', q:'Split into tens and ones: what is 4 × 23?', opts:['83','88','92','96'], ans:'92', trap:'83', trapMsg:'Remember to multiply the 3 by 4 too: 4 × 20 = 80 and 4 × 3 = 12!', cue:'Split:  <code>4 × 20 = 80</code>   +   <code>4 × 3 = 12</code>', hint:'Do 4 × 20 = 80, then 4 × 3 = 12. Add 80 + 12 = 92.' },
+            { id:'t256', t:2, s:'num', cat:'Multiplication', q:'Split into tens and ones: what is 3 × 32?', opts:['92','94','96','98'], ans:'96', trap:'92', trapMsg:'Multiply both parts by 3: 3 × 30 = 90 and 3 × 2 = 6!', cue:'Split:  <code>3 × 30 = 90</code>   +   <code>3 × 2 = 6</code>', hint:'Do 3 × 30 = 90, plus 3 × 2 = 6 → 96.' },
+            { id:'t257', t:2, s:'num', cat:'Multiplication', q:'Double and halve to make it easy: what is 4 × 35?', opts:['120','130','140','150'], ans:'140', cue:'Halve 4 → <code>2</code>, double 35 → <code>70</code>  →  <code>2 × 70</code>', hint:'Halve 4 to 2 and double 35 to 70: 2 × 70 = 140.' },
+            { id:'t258', t:2, s:'num', cat:'Multiplication', q:'Double and halve to make it easy: what is 6 × 15?', opts:['75','85','90','95'], ans:'90', cue:'Halve 6 → <code>3</code>, double 15 → <code>30</code>  →  <code>3 × 30</code>', hint:'Halve 6 to 3 and double 15 to 30: 3 × 30 = 90.' },
+            { id:'t259', t:2, s:'num', cat:'Multiplication', q:'Double and halve to make it easy: what is 5 × 24?', opts:['100','110','120','125'], ans:'120', cue:'Double 5 → <code>10</code>, halve 24 → <code>12</code>  →  <code>10 × 12</code>', hint:'Double 5 to 10 and halve 24 to 12: 10 × 12 = 120.' },
+
+            { id:'t260', t:2, s:'num', cat:'Addition', q:'Use rounding to solve: what is 47 + 29?', opts:['75','76','77','78'], ans:'76', trap:'78', trapMsg:'47 + 30 = 77, then SUBTRACT 1 (not add!) → 76.', cue:'Round up:  <code>47 + 30 = 77</code>   →   take back  <code>1</code>', hint:'Add 30 to 47 (= 77), then take away 1 = 76.' },
+            { id:'t261', t:2, s:'num', cat:'Addition', q:'Use rounding to solve: what is 198 + 46?', opts:['242','244','246','248'], ans:'244', trap:'248', trapMsg:'200 + 46 = 246, then SUBTRACT 2 (not add!) → 244.', cue:'Round up:  <code>200 + 46 = 246</code>   →   take back  <code>2</code>', hint:'Round 198 up to 200: 200 + 46 = 246, minus 2 = 244.' },
+            { id:'t262', t:2, s:'num', cat:'Addition', q:'Use rounding to solve: what is 65 + 39?', opts:['103','104','105','106'], ans:'104', trap:'106', trapMsg:'65 + 40 = 105, then SUBTRACT 1 → 104.', cue:'Round up:  <code>65 + 40 = 105</code>   →   take back  <code>1</code>', hint:'Add 40 to 65 (= 105), then subtract 1 = 104.' },
+            { id:'t263', t:2, s:'num', cat:'Subtraction', q:'Use rounding to solve: what is 84 − 39?', opts:['43','44','45','46'], ans:'45', trap:'43', trapMsg:'84 − 40 = 44 took 1 too much — ADD 1 back → 45!', cue:'Round up:  <code>84 − 40 = 44</code>   →   give back  <code>+ 1</code>', hint:'Subtract 40 from 84 (= 44), then add 1 back = 45.' },
+            { id:'t264', t:3, s:'num', cat:'Subtraction', q:'Use rounding to solve: what is 300 − 197?', opts:['97','103','107','113'], ans:'103', trap:'97', trapMsg:'300 − 200 = 100 took 3 too much — ADD 3 back → 103!', cue:'Round up:  <code>300 − 200 = 100</code>   →   give back  <code>+ 3</code>', hint:'Subtract 200 from 300 (= 100), then add 3 back = 103.' },
+            { id:'t265', t:3, s:'num', cat:'Subtraction', q:'Use rounding to solve: what is 142 − 49?', opts:['91','92','93','94'], ans:'93', trap:'91', trapMsg:'142 − 50 = 92 took 1 too much — ADD 1 back → 93!', cue:'Round up:  <code>142 − 50 = 92</code>   →   give back  <code>+ 1</code>', hint:'Subtract 50 from 142 (= 92), then add 1 back = 93.' }
         ];
 
         function readSavedPlayMode() {

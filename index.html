@@ -2488,6 +2488,117 @@
             .tt-tab { font-size: 8px; padding: 7px 8px; }
             .tt-row { font-size: 9px; padding: 9px 10px; }
         }
+        .prep-btn.is-active {
+            background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+            color: #052e16;
+            border-color: #065f46;
+            box-shadow: 0 3px 0 #047857;
+        }
+        .pp-box { max-width: 560px; }
+        .pp-len-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 8px 0 12px;
+        }
+        .pp-len-btn {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 8.5px;
+            padding: 8px 12px;
+            border: 3px solid #334155;
+            border-radius: 10px;
+            background: #1e293b;
+            color: #cbd5e1;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .pp-len-btn.is-on {
+            background: linear-gradient(180deg, #ffe84d 0%, #f5b700 100%);
+            color: #141a29;
+            border-color: #000000;
+            box-shadow: 0 3px 0 #92400e;
+        }
+        .pp-list {
+            display: grid;
+            gap: 8px;
+            margin: 0 0 14px;
+            text-align: left;
+        }
+        .pp-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            padding: 11px 13px;
+            border: 3px solid #334155;
+            border-radius: 12px;
+            background: #17233a;
+            color: #f8fafc;
+            cursor: pointer;
+            text-align: left;
+            touch-action: manipulation;
+        }
+        .pp-card.is-on {
+            border-color: #10b981;
+            background: #064e3b;
+        }
+        .pp-card:active { transform: translateY(1px); }
+        .pp-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 9px;
+            color: #ffe84d;
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+        .pp-card.is-on .pp-title { color: #6ee7b7; }
+        .pp-desc {
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 12.5px;
+            color: #cbd5e1;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+        .pp-badge {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 7.5px;
+            padding: 6px 8px;
+            border-radius: 8px;
+            background: #0f172a;
+            color: #93c5fd;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .pp-card.is-on .pp-badge {
+            background: #10b981;
+            color: #052e16;
+        }
+        .td-mental-wrap {
+            background: rgba(15, 23, 42, 0.92);
+            border: 3px solid #38bdf8;
+            border-radius: 14px;
+            padding: 10px 12px;
+            max-width: 460px;
+            margin: 0 auto;
+        }
+        .td-mental-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 8.5px;
+            color: #fde68a;
+            margin-bottom: 8px;
+            text-align: center;
+            line-height: 1.4;
+        }
+        body.mode-test .td-mental-wrap {
+            background: #0f172a;
+            border-color: #2563eb;
+        }
+        @media (max-width: 460px) {
+            .pp-title { font-size: 8px; }
+            .pp-desc { font-size: 11.5px; }
+            .pp-badge { font-size: 7px; padding: 5px 6px; }
+        }
 
         .surprise-test-note {
             position: fixed; top: 4px; left: 50%; transform: translateX(-50%);
@@ -3460,7 +3571,7 @@
             <button id="loginBtn" class="login-btn" onclick="appLogin()">LOGIN & PLAY</button>
             <button class="guest-btn" onclick="playAsGuest()">PLAY AS GUEST</button>
             <p class="account-note">Playing as guest keeps progress on this device only. Log in with the same email on every phone and tablet to share friends, coins, and streak.</p>
-            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-06a</p>
+            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-07a</p>
             <button type="button" class="guest-btn collection-menu-btn" onclick="openCollection()">CHARACTER COLLECTION</button>
             <button type="button" class="guest-btn collection-menu-btn tables-menu-btn" onclick="openTimesTables()">× TIMES TABLES STUDY</button>
 
@@ -3501,6 +3612,7 @@
         <div class="top-left-controls">
             <button type="button" id="collectionBtn" class="collection-btn" onclick="openCollection()" aria-label="Character collection">COLLECTION <span id="collectionBtnCount">0/28</span></button>
             <button type="button" id="modeBtn" class="mode-btn" onclick="togglePlayMode()" aria-label="Switch between Classic and Test Mode"><span id="modeBtnLabel">📝 TEST</span></button>
+            <button type="button" id="prepPackBtn" class="mode-btn prep-btn" onclick="openPrepPacks()" aria-label="Preparation packs"><span id="prepPackBtnLabel">🎯 PACKS</span></button>
         </div>
         <div id="compactHud" class="compact-hud" aria-label="Compact status">
             <span class="ch-stat">🔥<span id="cStreak">0</span></span>
@@ -3958,6 +4070,19 @@
             </div>
             <div class="tt-grid" id="ttGrid"></div>
             <button type="button" class="continue-btn" id="ttClose" onclick="closeTimesTables()">CLOSE</button>
+        </div>
+    </div>
+
+    <div id="prepPacksOverlay" class="collection-overlay" hidden onclick="closePrepPacks()">
+        <div class="collection-box pp-box" role="dialog" aria-modal="true" aria-labelledby="ppTitle" onclick="event.stopPropagation()">
+            <button type="button" class="modal-close-x" onclick="closePrepPacks()" aria-label="Close preparation packs">✕</button>
+            <div class="collection-title" id="ppTitle">🎯 PREP PACKS</div>
+            <div class="pp-len-row">
+                <button type="button" class="pp-len-btn is-on" id="ppLen20" onclick="setPrepPackLen(20)">20 Qs DRILL</button>
+                <button type="button" class="pp-len-btn" id="ppLen50" onclick="setPrepPackLen(50)">50 Qs MARATHON</button>
+            </div>
+            <div class="pp-list" id="ppList"></div>
+            <button type="button" class="continue-btn" id="ppClose" onclick="closePrepPacks()">CLOSE</button>
         </div>
     </div>
 
@@ -4519,7 +4644,7 @@
         var serverSeen = false;
         var extraCloudDocs = [];
         var cloudStatusText = '';
-        var APP_BUILD = '2026-12-06a';
+        var APP_BUILD = '2026-12-07a';
         var latestKnownBuild = '';
         var playMode = 'classic';
         var pendingTestChoice = null;
@@ -8523,6 +8648,66 @@
                 '<line x1="12" y1="43" x2="138" y2="43" stroke="#e11d48" stroke-width="2" stroke-dasharray="4 3"/></svg></div>';
         }
 
+        function buildRoundMulSvg(d) {
+            var g = Math.max(2, Math.min(5, d.groups || 3));
+            var u = d.unit || '';
+            var rowH = 34;
+            var svgH = g * rowH + 34;
+            var totalUp = g * d.up;
+            var totalBack = g * d.diff;
+            var rows = '';
+            for (var i = 0; i < g; i++) {
+                var y = 6 + i * rowH;
+                var ty = y + 18;
+                rows += '<text x="6" y="' + ty + '" fill="#94a3b8" font-size="12">#' + (i + 1) + '</text>' +
+                    '<rect x="32" y="' + y + '" width="210" height="26" rx="7" fill="#f59e0b" stroke="#78350f" stroke-width="2.5"/>' +
+                    '<text x="137" y="' + ty + '" text-anchor="middle" fill="#1e293b">' + d.base + u + '</text>' +
+                    '<rect x="246" y="' + y + '" width="56" height="26" rx="7" fill="rgba(244,63,94,0.22)" stroke="#fb7185" stroke-width="2.5" stroke-dasharray="5 3"/>' +
+                    '<text x="274" y="' + ty + '" text-anchor="middle" fill="#fda4af">+' + d.diff + u + '</text>' +
+                    '<line x1="252" y1="' + (y + 23) + '" x2="296" y2="' + (y + 3) + '" stroke="#fb7185" stroke-width="2.5"/>' +
+                    '<text x="312" y="' + ty + '" fill="#38bdf8" font-size="13.5">= ' + d.up + u + '</text>';
+            }
+            var sumY = g * rowH + 8;
+            var sumLine = '<tspan fill="#38bdf8">' + g + ' \u00d7 ' + d.up + u + ' = ' + totalUp + u + '</tspan>' +
+                '<tspan fill="#94a3b8">  minus  </tspan>' +
+                '<tspan fill="#fda4af">' + g + ' \u00d7 ' + d.diff + u + ' = ' + totalBack + u + '</tspan>' +
+                '<tspan fill="#fde047">  \u2192  ' + totalUp + u + ' \u2212 ' + totalBack + u + ' = ?</tspan>';
+            return '<div class="td-mental-wrap">' +
+                '<div class="td-mental-title">ROUND UP &amp; TAKE BACK: ' + g + ' \u00d7 ' + d.base + u + '</div>' +
+                '<svg viewBox="0 0 420 ' + svgH + '" width="100%" style="display:block;max-width:430px;margin:0 auto;">' +
+                '<g font-family="system-ui,-apple-system,sans-serif" font-weight="800" font-size="13.5">' +
+                rows +
+                '<rect x="10" y="' + sumY + '" width="400" height="22" rx="6" fill="#1e293b"/>' +
+                '<text x="210" y="' + (sumY + 15) + '" text-anchor="middle" fill="#f8fafc" font-size="11.5">' + sumLine + '</text>' +
+                '</g></svg></div>';
+        }
+
+        function buildSplitMulSvg(d) {
+            var v1 = d.p1 * d.b;
+            var v2 = d.p2 * d.b;
+            var op = d.op === '-' ? '\u2212' : '+';
+            var w1 = Math.max(120, Math.min(240, Math.round(320 * (d.p1 / (d.p1 + d.p2)))));
+            var w2 = 340 - w1;
+            var x2 = 40 + w1 + 10;
+            return '<div class="td-mental-wrap">' +
+                '<div class="td-mental-title">SPLIT INTO EASY CHUNKS: ' + d.a + ' \u00d7 ' + d.b + '</div>' +
+                '<svg viewBox="0 0 420 96" width="100%" style="display:block;max-width:430px;margin:0 auto;">' +
+                '<g font-family="system-ui,-apple-system,sans-serif" font-weight="800">' +
+                '<rect x="35" y="10" width="' + w1 + '" height="48" rx="9" fill="#2563eb" stroke="#93c5fd" stroke-width="2.5"/>' +
+                '<text x="' + (35 + w1 / 2) + '" y="30" text-anchor="middle" fill="#dbeafe" font-size="12">' + d.p1 + ' \u00d7 ' + d.b + '</text>' +
+                '<text x="' + (35 + w1 / 2) + '" y="49" text-anchor="middle" fill="#ffffff" font-size="16">= ' + v1 + '</text>' +
+                '<rect x="' + x2 + '" y="10" width="' + w2 + '" height="48" rx="9" fill="#059669" stroke="#6ee7b7" stroke-width="2.5"/>' +
+                '<text x="' + (x2 + w2 / 2) + '" y="30" text-anchor="middle" fill="#d1fae5" font-size="12">' + op + ' ' + d.p2 + ' \u00d7 ' + d.b + '</text>' +
+                '<text x="' + (x2 + w2 / 2) + '" y="49" text-anchor="middle" fill="#ffffff" font-size="16">= ' + v2 + '</text>' +
+                '<rect x="20" y="68" width="380" height="22" rx="6" fill="#1e293b"/>' +
+                '<text x="210" y="83" text-anchor="middle" fill="#f8fafc" font-size="12">' +
+                '<tspan fill="#93c5fd">' + v1 + '</tspan>' +
+                '<tspan fill="#94a3b8">  ' + op + '  </tspan>' +
+                '<tspan fill="#6ee7b7">' + v2 + '</tspan>' +
+                '<tspan fill="#fde047">  =  ?</tspan></text>' +
+                '</g></svg></div>';
+        }
+
         function renderTestDiagram(d) {
             var box = document.getElementById('testDiagram');
             if (!box) return;
@@ -8551,6 +8736,10 @@
                 html = buildClockSvg(d.h, d.m);
             } else if (d.type === 'cal') {
                 html = buildCalendarHtml(d);
+            } else if (d.type === 'roundmul') {
+                html = buildRoundMulSvg(d);
+            } else if (d.type === 'splitmul') {
+                html = buildSplitMulSvg(d);
             } else {
                 html = buildGeoSvg(d);
             }
@@ -9450,6 +9639,314 @@
             try { saveGame(); } catch (e) {}
         }
 
+        var prepPackId = '';
+        var prepPackLen = 20;
+        var prepPackDone = 0;
+        var prepPackRecent = [];
+        var PREP_PACKS = [
+            { id: '', short: 'PACKS', title: '\ud83c\udf44 ALL TOPICS (MIXED)', desc: 'Normal adaptive hill-climb across all 14 topics' },
+            { id: 'roundmul', short: 'ROUND \u00d7', title: '\ud83c\udfaf ROUNDING \u00d7 (MENTAL)', desc: '3 \u00d7 35, 4 \u00d7 45, 4 \u00d7 19, 3 \u00d7 48 \u2014 Round Up & Take Back visuals' },
+            { id: 'tables', short: '6\u201312\u00d7', title: '\u2716\ufe0f TRICKY TABLES (6\u00d7\u201312\u00d7)', desc: '6\u00d7, 7\u00d7, 8\u00d7, 12\u00d7 rapid-fire + split-block visuals' },
+            { id: 'mental_as', short: 'MENTAL +/\u2212', title: '\ud83e\udde0 MENTAL + / \u2212', desc: '47 + 29, 198 + 46, 84 \u2212 39, 300 \u2212 197 \u2014 Round & Adjust' },
+            { id: 'shopping', short: 'CHANGE', title: '\ud83d\udcb6 SHOPPING & CHANGE', desc: '3 \u00d7 35c from \u20ac2, 4 \u00d7 45c from \u20ac5 \u2014 2-step change drills' }
+        ];
+
+        function prepPackById(id) {
+            for (var i = 0; i < PREP_PACKS.length; i++) {
+                if (PREP_PACKS[i].id === id) return PREP_PACKS[i];
+            }
+            return PREP_PACKS[0];
+        }
+
+        function prepUniqueOpts(ans, cands) {
+            var out = [String(ans)];
+            var seen = {};
+            seen[String(ans)] = true;
+            for (var i = 0; i < cands.length && out.length < 4; i++) {
+                var v = String(cands[i]);
+                if (!seen[v]) {
+                    seen[v] = true;
+                    out.push(v);
+                }
+            }
+            var n = parseInt(ans, 10);
+            var bump = 5;
+            while (out.length < 4 && !isNaN(n)) {
+                var cand = String(Math.max(1, n + bump));
+                if (!seen[cand]) { seen[cand] = true; out.push(cand); }
+                bump = bump > 0 ? -bump : (-bump + 5);
+            }
+            return out;
+        }
+
+        function prepFmtEuro(cents) {
+            if (cents < 100) return cents + 'c';
+            return '\u20ac' + (cents / 100).toFixed(2);
+        }
+
+        function makeRoundMulPackQ(showDiagram) {
+            var combos = [
+                [3, 35], [4, 35], [5, 35], [3, 45], [4, 45], [3, 55], [3, 65], [3, 75], [4, 25],
+                [4, 19], [3, 19], [5, 19], [3, 29], [4, 29], [5, 29], [3, 39], [4, 39], [5, 39],
+                [3, 49], [4, 49], [3, 48], [4, 28], [3, 38], [4, 38], [5, 18], [3, 28], [4, 48]
+            ];
+            var pair = combos[Math.floor(Math.random() * combos.length)];
+            for (var tries = 0; tries < 10; tries++) {
+                var k = 'rm:' + pair[0] + 'x' + pair[1];
+                if (prepPackRecent.indexOf(k) === -1) break;
+                pair = combos[Math.floor(Math.random() * combos.length)];
+            }
+            var g = pair[0], base = pair[1];
+            prepPackRecent.push('rm:' + g + 'x' + base);
+            if (prepPackRecent.length > 12) prepPackRecent.shift();
+            var up = Math.ceil(base / 10) * 10;
+            var diff = up - base;
+            var hi = g * up;
+            var back = g * diff;
+            var ans = g * base;
+            var trapVal = hi + back;
+            var opts = prepUniqueOpts(ans, [trapVal, hi - diff, ans + 10, ans - 10]);
+            var diag = { type: 'roundmul', groups: g, base: base, up: up, diff: diff, unit: '' };
+            var item = {
+                id: 'pp_rm_' + g + '_' + base + '_' + prepPackDone,
+                t: 2,
+                s: 'num',
+                cat: 'Multiplication',
+                q: 'Use rounding to solve: what is ' + g + ' \u00d7 ' + base + '?',
+                opts: opts,
+                ans: String(ans),
+                trap: String(trapVal),
+                trapMsg: g + ' \u00d7 ' + up + ' = ' + hi + ', then SUBTRACT ' + g + ' \u00d7 ' + diff + ' (' + back + '), not add!',
+                cue: 'Round up:  <code>' + g + ' \u00d7 ' + up + ' = ' + hi + '</code>   \u2192   take back  <code>' + g + ' \u00d7 ' + diff + ' = ' + back + '</code>',
+                hint: 'Round ' + base + ' up to ' + up + ': ' + g + ' \u00d7 ' + up + ' = ' + hi + ', minus ' + back + ' = ' + ans + '.'
+            };
+            if (showDiagram) item.diagram = diag;
+            else item.__deferredDiagram = diag;
+            return makeTestQObj(item);
+        }
+
+        function makeTrickyTablesPackQ(showDiagram) {
+            var focus = [6, 7, 8, 12];
+            var mults = [3, 4, 6, 7, 8, 9, 11, 12];
+            var a = focus[Math.floor(Math.random() * focus.length)];
+            var b = mults[Math.floor(Math.random() * mults.length)];
+            for (var tries = 0; tries < 10; tries++) {
+                var k = 'tt:' + a + 'x' + b;
+                if (prepPackRecent.indexOf(k) === -1) break;
+                a = focus[Math.floor(Math.random() * focus.length)];
+                b = mults[Math.floor(Math.random() * mults.length)];
+            }
+            prepPackRecent.push('tt:' + a + 'x' + b);
+            if (prepPackRecent.length > 12) prepPackRecent.shift();
+            var ans = a * b;
+            var p1 = a === 12 ? 10 : 5;
+            var p2 = a - p1;
+            var v1 = p1 * b, v2 = p2 * b;
+            var opts = prepUniqueOpts(ans, [ans + b, Math.max(1, ans - b), ans + a, Math.max(1, ans - a)]);
+            var prompts = [
+                'What is ' + a + ' \u00d7 ' + b + '?',
+                'There are ' + a + ' boxes with ' + b + ' crayons in each box. How many crayons altogether?',
+                'A gardener plants ' + a + ' rows of ' + b + ' flowers. How many flowers in total?'
+            ];
+            var qTxt = prompts[prepPackDone % 3 === 2 ? (1 + (prepPackDone % 2)) : 0];
+            var diag = { type: 'splitmul', a: a, b: b, p1: p1, p2: p2, op: '+' };
+            var item = {
+                id: 'pp_tt_' + a + '_' + b + '_' + prepPackDone,
+                t: 2,
+                s: 'num',
+                cat: 'Multiplication',
+                q: qTxt,
+                opts: opts,
+                ans: String(ans),
+                cue: 'Split:  <code>' + p1 + ' \u00d7 ' + b + ' = ' + v1 + '</code>   +   <code>' + p2 + ' \u00d7 ' + b + ' = ' + v2 + '</code>',
+                hint: 'Split ' + a + ' into ' + p1 + ' + ' + p2 + ': ' + v1 + ' + ' + v2 + ' = ' + ans + '.'
+            };
+            if (showDiagram) item.diagram = diag;
+            else item.__deferredDiagram = diag;
+            return makeTestQObj(item);
+        }
+
+        function makeMentalAddSubPackQ() {
+            var isAdd = (prepPackDone % 2 === 0);
+            var addPairs = [
+                [47, 29], [65, 39], [54, 19], [76, 48], [198, 46], [199, 64], [297, 35],
+                [83, 29], [58, 39], [145, 29], [298, 54], [67, 49], [196, 38], [88, 19]
+            ];
+            var subPairs = [
+                [84, 39], [92, 29], [142, 49], [300, 197], [200, 98], [125, 38], [400, 199],
+                [73, 29], [115, 39], [250, 99], [164, 48], [300, 198], [91, 39], [180, 59]
+            ];
+            var list = isAdd ? addPairs : subPairs;
+            var p = list[Math.floor(Math.random() * list.length)];
+            for (var tries = 0; tries < 10; tries++) {
+                var k = (isAdd ? 'ma:' : 'ms:') + p[0] + '_' + p[1];
+                if (prepPackRecent.indexOf(k) === -1) break;
+                p = list[Math.floor(Math.random() * list.length)];
+            }
+            prepPackRecent.push((isAdd ? 'ma:' : 'ms:') + p[0] + '_' + p[1]);
+            if (prepPackRecent.length > 12) prepPackRecent.shift();
+            if (isAdd) {
+                var roundSide = (p[0] % 10 >= 6 && p[0] >= 100) ? p[0] : p[1];
+                var other = roundSide === p[0] ? p[1] : p[0];
+                var up = Math.ceil(roundSide / 10) * 10;
+                var diff = up - roundSide;
+                var mid = other + up;
+                var ans = p[0] + p[1];
+                var trap = mid + diff;
+                return makeTestQObj({
+                    id: 'pp_ma_' + p[0] + '_' + p[1] + '_' + prepPackDone,
+                    t: 2,
+                    s: 'num',
+                    cat: 'Addition',
+                    q: 'Use rounding to solve: what is ' + p[0] + ' + ' + p[1] + '?',
+                    opts: prepUniqueOpts(ans, [trap, mid, ans - 1, ans + 1]),
+                    ans: String(ans),
+                    trap: String(trap),
+                    trapMsg: other + ' + ' + up + ' = ' + mid + ', then SUBTRACT ' + diff + ' (not add!) \u2192 ' + ans + '.',
+                    cue: 'Round up:  <code>' + other + ' + ' + up + ' = ' + mid + '</code>   \u2192   take back  <code>' + diff + '</code>',
+                    hint: 'Round ' + roundSide + ' up to ' + up + ': ' + other + ' + ' + up + ' = ' + mid + ', minus ' + diff + ' = ' + ans + '.'
+                });
+            }
+            var sUp = Math.ceil(p[1] / 10) * 10;
+            var sDiff = sUp - p[1];
+            var sMid = p[0] - sUp;
+            var sAns = p[0] - p[1];
+            var sTrap = sMid - sDiff;
+            return makeTestQObj({
+                id: 'pp_ms_' + p[0] + '_' + p[1] + '_' + prepPackDone,
+                t: 2,
+                s: 'num',
+                cat: 'Subtraction',
+                q: 'Use rounding to solve: what is ' + p[0] + ' \u2212 ' + p[1] + '?',
+                opts: prepUniqueOpts(sAns, [sTrap, sMid, sAns + 10, Math.max(1, sAns - 10)]),
+                ans: String(sAns),
+                trap: String(sTrap),
+                trapMsg: p[0] + ' \u2212 ' + sUp + ' = ' + sMid + ' took ' + sDiff + ' too much \u2014 ADD ' + sDiff + ' back \u2192 ' + sAns + '!',
+                cue: 'Round up:  <code>' + p[0] + ' \u2212 ' + sUp + ' = ' + sMid + '</code>   \u2192   give back  <code>+ ' + sDiff + '</code>',
+                hint: 'Subtract ' + sUp + ' from ' + p[0] + ' (= ' + sMid + '), then add ' + sDiff + ' back = ' + sAns + '.'
+            });
+        }
+
+        function makeShoppingPackQ(showDiagram) {
+            var specs = [
+                [3, 35, 200, 'stickers'], [3, 45, 200, 'notebooks'], [3, 55, 200, 'pencils'],
+                [4, 35, 200, 'apples'], [4, 45, 500, 'buns'], [3, 65, 500, 'comics'],
+                [3, 75, 500, 'granola bars'], [4, 55, 500, 'markers'], [2, 65, 200, 'juice boxes'],
+                [2, 75, 200, 'muffins'], [3, 45, 500, 'rubbers'], [4, 35, 500, 'cards']
+            ];
+            var sp = specs[Math.floor(Math.random() * specs.length)];
+            for (var tries = 0; tries < 10; tries++) {
+                var k = 'sh:' + sp[0] + 'x' + sp[1] + '_' + sp[2];
+                if (prepPackRecent.indexOf(k) === -1) break;
+                sp = specs[Math.floor(Math.random() * specs.length)];
+            }
+            prepPackRecent.push('sh:' + sp[0] + 'x' + sp[1] + '_' + sp[2]);
+            if (prepPackRecent.length > 10) prepPackRecent.shift();
+            var qty = sp[0], unitC = sp[1], paidC = sp[2], noun = sp[3];
+            var upC = Math.ceil(unitC / 10) * 10;
+            var diffC = upC - unitC;
+            var totalC = qty * unitC;
+            var changeC = paidC - totalC;
+            var ansLbl = prepFmtEuro(changeC);
+            var trapLbl = prepFmtEuro(totalC);
+            var opts = prepUniqueOpts(ansLbl, [trapLbl, prepFmtEuro(changeC + 10), prepFmtEuro(Math.max(5, changeC - 10))]);
+            var diag = { type: 'roundmul', groups: qty, base: unitC, up: upC, diff: diffC, unit: 'c' };
+            var item = {
+                id: 'pp_sh_' + qty + '_' + unitC + '_' + paidC + '_' + prepPackDone,
+                t: 2,
+                s: 'meas',
+                cat: 'Money',
+                q: 'You buy ' + qty + ' ' + noun + ' at ' + unitC + 'c each. You pay with ' + prepFmtEuro(paidC) + '. How much change do you get?',
+                opts: opts,
+                ans: ansLbl,
+                trap: trapLbl,
+                trapMsg: trapLbl + ' is the total cost \u2014 now subtract ' + trapLbl + ' from ' + prepFmtEuro(paidC) + ' for the change!',
+                cue: 'Step 1:  <code>' + qty + ' \u00d7 ' + upC + 'c \u2212 ' + (qty * diffC) + 'c = ' + trapLbl + '</code>   \u2192   Step 2:  <code>' + prepFmtEuro(paidC) + ' \u2212 ' + trapLbl + '</code>',
+                hint: 'Round ' + unitC + 'c to ' + upC + 'c: ' + qty + ' \u00d7 ' + upC + 'c = ' + (qty * upC) + 'c, minus ' + (qty * diffC) + 'c = ' + trapLbl + '. Change from ' + prepFmtEuro(paidC) + ' is ' + ansLbl + '.'
+            };
+            if (showDiagram) item.diagram = diag;
+            else item.__deferredDiagram = diag;
+            return makeTestQObj(item);
+        }
+
+        function pickPrepPackQuestion() {
+            var showVisual = prepPackDone < 5;
+            if (prepPackId === 'roundmul') return makeRoundMulPackQ(showVisual);
+            if (prepPackId === 'tables') return makeTrickyTablesPackQ(showVisual);
+            if (prepPackId === 'mental_as') return makeMentalAddSubPackQ();
+            if (prepPackId === 'shopping') return makeShoppingPackQ(showVisual);
+            return pickTestQuestion();
+        }
+
+        function updatePrepPackUI() {
+            var btn = document.getElementById('prepPackBtn');
+            var lbl = document.getElementById('prepPackBtnLabel');
+            var info = prepPackById(prepPackId);
+            if (btn) btn.classList.toggle('is-active', !!prepPackId);
+            if (lbl) {
+                lbl.textContent = prepPackId
+                    ? ('\ud83c\udfaf ' + info.short + ' ' + Math.min(prepPackDone + 1, prepPackLen) + '/' + prepPackLen)
+                    : '\ud83c\udfaf PACKS';
+            }
+        }
+
+        function renderPrepPacksModal() {
+            var l20 = document.getElementById('ppLen20');
+            var l50 = document.getElementById('ppLen50');
+            if (l20) l20.classList.toggle('is-on', prepPackLen === 20);
+            if (l50) l50.classList.toggle('is-on', prepPackLen === 50);
+            var listEl = document.getElementById('ppList');
+            if (!listEl) return;
+            var html = '';
+            for (var i = 0; i < PREP_PACKS.length; i++) {
+                var p = PREP_PACKS[i];
+                var isOn = p.id === prepPackId;
+                var badge = p.id === ''
+                    ? (isOn ? 'ACTIVE' : 'DEFAULT')
+                    : (isOn ? ('ACTIVE \u00b7 ' + Math.min(prepPackDone + 1, prepPackLen) + '/' + prepPackLen) : 'START');
+                html += '<button type="button" class="pp-card' + (isOn ? ' is-on' : '') + '" onclick="selectPrepPack(\'' + p.id + '\')">' +
+                    '<div><div class="pp-title">' + p.title + '</div><div class="pp-desc">' + p.desc + '</div></div>' +
+                    '<span class="pp-badge">' + badge + '</span></button>';
+            }
+            listEl.innerHTML = html;
+        }
+
+        function openPrepPacks() {
+            try {
+                closeTopMenus();
+                renderPrepPacksModal();
+                var el = document.getElementById('prepPacksOverlay');
+                if (el) el.hidden = false;
+                var btn = document.getElementById('ppClose');
+                if (btn && btn.focus) btn.focus();
+            } catch (e) {}
+        }
+
+        function closePrepPacks() {
+            var el = document.getElementById('prepPacksOverlay');
+            if (el) el.hidden = true;
+        }
+
+        function setPrepPackLen(n) {
+            prepPackLen = n === 50 ? 50 : 20;
+            renderPrepPacksModal();
+            updatePrepPackUI();
+        }
+
+        function selectPrepPack(id) {
+            prepPackId = id || '';
+            prepPackDone = 0;
+            prepPackRecent = [];
+            pinnedQuestions.classic = null;
+            pinnedQuestions.test = null;
+            pinnedAttempts.classic = 0;
+            pinnedAttempts.test = 0;
+            try { clearPinnedTestQ(); } catch (e) {}
+            updatePrepPackUI();
+            closePrepPacks();
+            if (appStarted) loadNextQuestion();
+        }
+
         function loadNextQuestion() {
             if (cooldownTimer) {
                 clearInterval(cooldownTimer);
@@ -9487,7 +9984,11 @@
             var inTest = isTestMode();
             let picked = null;
             var resumed = false;
-            if (inTest) {
+            if (prepPackId) {
+                picked = pickPrepPackQuestion();
+                pinnedQuestions[inTest ? 'test' : 'classic'] = picked;
+                pinnedAttempts[inTest ? 'test' : 'classic'] = 0;
+            } else if (inTest) {
                 if (pinnedQuestions.test) {
                     picked = pinnedQuestions.test;
                     attemptsOnCurrentQuestion = Math.max(0, pinnedAttempts.test || 0);
@@ -9537,15 +10038,18 @@
                 }
             }
             currentQ = picked;
-            if (!inTest && !resumed) {
+            if (!inTest && !resumed && !prepPackId) {
                 try { noteQuestionShown(currentQ); } catch (e) {}
             }
+            try { updatePrepPackUI(); } catch (e) {}
             
             document.getElementById('qText').innerHTML = currentQ.Question;
             const catBadge = document.getElementById('qCategoryBadge');
             if (catBadge) {
                 const catRaw = plainQuestionText(currentQ && currentQ.Category);
-                const catLabel = isFunQuestion(currentQ) ? 'FUN TRIVIA' : catRaw;
+                const catLabel = prepPackId
+                    ? ('\ud83c\udfaf ' + prepPackById(prepPackId).short + ' \u00b7 ' + Math.min(prepPackDone + 1, prepPackLen) + '/' + prepPackLen)
+                    : (isFunQuestion(currentQ) ? 'FUN TRIVIA' : catRaw);
                 catBadge.textContent = catLabel;
                 catBadge.hidden = !catLabel;
             }
@@ -9726,6 +10230,17 @@
                 try { paintStagePips(); } catch (e) {}
                 if(gameState.streak >= 5) document.getElementById('streakDisplay').classList.add('on-fire');
                 try { recordDailyCorrect(attemptsOnCurrentQuestion === 0); } catch (e) {}
+                if (prepPackId) {
+                    prepPackDone++;
+                    if (prepPackDone >= prepPackLen) {
+                        feedback.innerHTML = '\ud83c\udf89 PREP PACK COMPLETE! (' + prepPackLen + '/' + prepPackLen + ')';
+                        try { if (typeof confetti === 'function') confetti({ particleCount: 160, spread: 90 }); } catch (e) {}
+                        prepPackId = '';
+                        prepPackDone = 0;
+                        prepPackRecent = [];
+                    }
+                    try { updatePrepPackUI(); } catch (e) {}
+                }
 
                 if(gameState.questionsAnsweredLevel >= 10) { showScorecard(); } 
                 else { saveGame(); setTimeout(loadNextQuestion, 1500); }
@@ -9743,6 +10258,9 @@
                     try { showHintOffer(); } catch (e) {}
                     try { unlockColumnBlueprint(); } catch (e) {}
                     try { stepQuestionVisual(true); } catch (e) {}
+                    if (tItem && tItem.__deferredDiagram) {
+                        try { renderQuestionVisual(null); renderTestDiagram(tItem.__deferredDiagram); } catch (e) {}
+                    }
                 }
                 if (tItem && tItem.trap && cellText(selectedText) === cellText(tItem.trap) && tItem.trapMsg && trapEl) {
                     trapEl.textContent = '💡 ' + tItem.trapMsg;
@@ -14488,6 +15006,7 @@
             closeSurprise();
             closeCollection();
             closeTimesTables();
+            closePrepPacks();
             closeQuests();
         });
 

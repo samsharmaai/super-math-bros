@@ -3610,7 +3610,7 @@
             <button id="loginBtn" class="login-btn" onclick="appLogin()">LOGIN & PLAY</button>
             <button class="guest-btn" onclick="playAsGuest()">PLAY AS GUEST</button>
             <p class="account-note">Playing as guest keeps progress on this device only. Log in with the same email on every phone and tablet to share friends, coins, and streak.</p>
-            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-07b</p>
+            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-08a</p>
             <button type="button" class="guest-btn collection-menu-btn" onclick="openCollection()">CHARACTER COLLECTION</button>
             <button type="button" class="guest-btn collection-menu-btn tables-menu-btn" onclick="openTimesTables()">× TIMES TABLES STUDY</button>
 
@@ -4683,7 +4683,7 @@
         var serverSeen = false;
         var extraCloudDocs = [];
         var cloudStatusText = '';
-        var APP_BUILD = '2026-12-07b';
+        var APP_BUILD = '2026-12-08a';
         var latestKnownBuild = '';
         var playMode = 'classic';
         var pendingTestChoice = null;
@@ -8704,7 +8704,7 @@
 
         function buildRoundMulSvg(d, step) {
             var s = Math.max(0, Math.min(3, step || 0));
-            var g = Math.max(2, Math.min(5, d.groups || 3));
+            var g = Math.max(2, Math.min(6, d.groups || 3));
             var u = d.unit || '';
             var rowH = 34;
             var svgH = g * rowH + 34;
@@ -9781,21 +9781,68 @@
             return '\u20ac' + (cents / 100).toFixed(2);
         }
 
-        function makeRoundMulPackQ(showDiagram) {
-            var combos = [
-                [3, 35], [4, 35], [5, 35], [3, 45], [4, 45], [3, 55], [3, 65], [3, 75], [4, 25],
-                [4, 19], [3, 19], [5, 19], [3, 29], [4, 29], [5, 29], [3, 39], [4, 39], [5, 39],
-                [3, 49], [4, 49], [3, 48], [4, 28], [3, 38], [4, 38], [5, 18], [3, 28], [4, 48]
-            ];
-            var pair = combos[Math.floor(Math.random() * combos.length)];
-            for (var tries = 0; tries < 10; tries++) {
-                var k = 'rm:' + pair[0] + 'x' + pair[1];
-                if (prepPackRecent.indexOf(k) === -1) break;
-                pair = combos[Math.floor(Math.random() * combos.length)];
+        function readPrepSeenMap() {
+            try {
+                if (window.localStorage) {
+                    var raw = localStorage.getItem('marioMathPrepSeen');
+                    if (raw) {
+                        var parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object') return parsed;
+                    }
+                }
+            } catch (e) {}
+            return {};
+        }
+
+        function writePrepSeenMap(map) {
+            try {
+                if (window.localStorage) {
+                    localStorage.setItem('marioMathPrepSeen', JSON.stringify(map));
+                }
+            } catch (e) {}
+        }
+
+        function pickUnseenFromPool(packKey, items, keyFn) {
+            var map = readPrepSeenMap();
+            var seenList = Array.isArray(map[packKey]) ? map[packKey] : [];
+            var seenSet = {};
+            for (var i = 0; i < seenList.length; i++) seenSet[seenList[i]] = true;
+            var fresh = [];
+            for (var j = 0; j < items.length; j++) {
+                if (!seenSet[keyFn(items[j])]) fresh.push(items[j]);
             }
+            if (!fresh.length) {
+                var keepTail = seenList.slice(-Math.min(6, Math.max(0, items.length - 1)));
+                var tailSet = {};
+                for (var t = 0; t < keepTail.length; t++) tailSet[keepTail[t]] = true;
+                seenList = keepTail.slice();
+                for (var r = 0; r < items.length; r++) {
+                    if (!tailSet[keyFn(items[r])]) fresh.push(items[r]);
+                }
+                if (!fresh.length) fresh = items.slice();
+            }
+            var chosen = fresh[Math.floor(Math.random() * fresh.length)];
+            var chosenKey = keyFn(chosen);
+            seenList.push(chosenKey);
+            map[packKey] = seenList;
+            writePrepSeenMap(map);
+            return chosen;
+        }
+
+        function makeRoundMulPackQ(showDiagram) {
+            var groups = [2, 3, 4, 5, 6];
+            var bases = [18, 19, 25, 28, 29, 35, 38, 39, 45, 48, 49, 55, 58, 59, 65, 68, 69, 75, 78, 79, 85, 89, 95, 99];
+            var combos = [];
+            for (var gi = 0; gi < groups.length; gi++) {
+                for (var bi = 0; bi < bases.length; bi++) {
+                    var gg = groups[gi], bb = bases[bi];
+                    if (gg === 2 && bb % 10 === 5) continue;
+                    if (gg * bb > 450) continue;
+                    combos.push([gg, bb]);
+                }
+            }
+            var pair = pickUnseenFromPool('roundmul', combos, function (p) { return p[0] + 'x' + p[1]; });
             var g = pair[0], base = pair[1];
-            prepPackRecent.push('rm:' + g + 'x' + base);
-            if (prepPackRecent.length > 12) prepPackRecent.shift();
             var up = Math.ceil(base / 10) * 10;
             var diff = up - base;
             var hi = g * up;
@@ -9804,12 +9851,19 @@
             var trapVal = hi + back;
             var opts = prepUniqueOpts(ans, [trapVal, hi - diff, ans + 10, ans - 10]);
             var diag = { type: 'roundmul', groups: g, base: base, up: up, diff: diff, unit: '' };
+            var templates = [
+                'Use rounding to solve: what is ' + g + ' \u00d7 ' + base + '?',
+                'What is ' + g + ' \u00d7 ' + base + '?',
+                'A box holds ' + base + ' marbles. How many marbles are in ' + g + ' boxes?',
+                'Each pack has ' + base + ' stickers. How many stickers are in ' + g + ' packs?'
+            ];
+            var qTxt = templates[prepPackDone % templates.length];
             var item = {
                 id: 'pp_rm_' + g + '_' + base + '_' + prepPackDone,
                 t: 2,
                 s: 'num',
                 cat: 'Multiplication',
-                q: 'Use rounding to solve: what is ' + g + ' \u00d7 ' + base + '?',
+                q: qTxt,
                 opts: opts,
                 ans: String(ans),
                 trap: String(trapVal),
@@ -9823,30 +9877,30 @@
         }
 
         function makeTrickyTablesPackQ(showDiagram) {
-            var focus = [6, 7, 8, 12];
+            var focus = [6, 7, 8, 9, 12];
             var mults = [3, 4, 6, 7, 8, 9, 11, 12];
-            var a = focus[Math.floor(Math.random() * focus.length)];
-            var b = mults[Math.floor(Math.random() * mults.length)];
-            for (var tries = 0; tries < 10; tries++) {
-                var k = 'tt:' + a + 'x' + b;
-                if (prepPackRecent.indexOf(k) === -1) break;
-                a = focus[Math.floor(Math.random() * focus.length)];
-                b = mults[Math.floor(Math.random() * mults.length)];
+            var pairs = [];
+            for (var fi = 0; fi < focus.length; fi++) {
+                for (var mi = 0; mi < mults.length; mi++) {
+                    pairs.push([focus[fi], mults[mi]]);
+                }
             }
-            prepPackRecent.push('tt:' + a + 'x' + b);
-            if (prepPackRecent.length > 12) prepPackRecent.shift();
+            var pair = pickUnseenFromPool('tables', pairs, function (p) { return p[0] + 'x' + p[1]; });
+            var a = pair[0], b = pair[1];
             var ans = a * b;
-            var p1 = a === 12 ? 10 : 5;
-            var p2 = a - p1;
+            var p1 = a === 12 ? 10 : (a === 9 ? 10 : 5);
+            var op = a === 9 ? '-' : '+';
+            var p2 = a === 9 ? 1 : (a - p1);
             var v1 = p1 * b, v2 = p2 * b;
             var opts = prepUniqueOpts(ans, [ans + b, Math.max(1, ans - b), ans + a, Math.max(1, ans - a)]);
             var prompts = [
                 'What is ' + a + ' \u00d7 ' + b + '?',
                 'There are ' + a + ' boxes with ' + b + ' crayons in each box. How many crayons altogether?',
-                'A gardener plants ' + a + ' rows of ' + b + ' flowers. How many flowers in total?'
+                'A gardener plants ' + a + ' rows of ' + b + ' flowers. How many flowers in total?',
+                'There are ' + a + ' teams with ' + b + ' players on each team. How many players altogether?'
             ];
-            var qTxt = prompts[prepPackDone % 3 === 2 ? (1 + (prepPackDone % 2)) : 0];
-            var diag = { type: 'splitmul', a: a, b: b, p1: p1, p2: p2, op: '+' };
+            var qTxt = prompts[prepPackDone % 4 === 0 ? 0 : (prepPackDone % 4)];
+            var diag = { type: 'splitmul', a: a, b: b, p1: p1, p2: p2, op: op };
             var item = {
                 id: 'pp_tt_' + a + '_' + b + '_' + prepPackDone,
                 t: 2,
@@ -9855,8 +9909,8 @@
                 q: qTxt,
                 opts: opts,
                 ans: String(ans),
-                cue: 'Split:  <code>' + p1 + ' \u00d7 ' + b + ' = ' + v1 + '</code>   +   <code>' + p2 + ' \u00d7 ' + b + ' = ' + v2 + '</code>',
-                hint: 'Split ' + a + ' into ' + p1 + ' + ' + p2 + ': ' + v1 + ' + ' + v2 + ' = ' + ans + '.'
+                cue: 'Split:  <code>' + p1 + ' \u00d7 ' + b + ' = ' + v1 + '</code>   ' + (op === '-' ? '\u2212' : '+') + '   <code>' + p2 + ' \u00d7 ' + b + ' = ' + v2 + '</code>',
+                hint: 'Split ' + a + ' into ' + p1 + ' ' + (op === '-' ? '\u2212' : '+') + ' ' + p2 + ': ' + v1 + ' ' + (op === '-' ? '\u2212' : '+') + ' ' + v2 + ' = ' + ans + '.'
             };
             if (showDiagram) item.diagram = diag;
             else item.__deferredDiagram = diag;
@@ -9867,21 +9921,18 @@
             var isAdd = (prepPackDone % 2 === 0);
             var addPairs = [
                 [47, 29], [65, 39], [54, 19], [76, 48], [198, 46], [199, 64], [297, 35],
-                [83, 29], [58, 39], [145, 29], [298, 54], [67, 49], [196, 38], [88, 19]
+                [83, 29], [58, 39], [145, 29], [298, 54], [67, 49], [196, 38], [88, 19],
+                [74, 28], [93, 38], [136, 49], [245, 99], [184, 59], [79, 45], [89, 34],
+                [199, 75], [298, 67], [156, 39], [68, 29], [95, 48], [147, 98], [234, 49]
             ];
             var subPairs = [
                 [84, 39], [92, 29], [142, 49], [300, 197], [200, 98], [125, 38], [400, 199],
-                [73, 29], [115, 39], [250, 99], [164, 48], [300, 198], [91, 39], [180, 59]
+                [73, 29], [115, 39], [250, 99], [164, 48], [300, 198], [91, 39], [180, 59],
+                [95, 48], [134, 59], [210, 99], [350, 198], [172, 39], [86, 28], [153, 49],
+                [240, 89], [320, 197], [112, 29], [165, 68], [280, 98], [400, 196], [147, 58]
             ];
             var list = isAdd ? addPairs : subPairs;
-            var p = list[Math.floor(Math.random() * list.length)];
-            for (var tries = 0; tries < 10; tries++) {
-                var k = (isAdd ? 'ma:' : 'ms:') + p[0] + '_' + p[1];
-                if (prepPackRecent.indexOf(k) === -1) break;
-                p = list[Math.floor(Math.random() * list.length)];
-            }
-            prepPackRecent.push((isAdd ? 'ma:' : 'ms:') + p[0] + '_' + p[1]);
-            if (prepPackRecent.length > 12) prepPackRecent.shift();
+            var p = pickUnseenFromPool(isAdd ? 'mental_add' : 'mental_sub', list, function (x) { return x[0] + '_' + x[1]; });
             if (isAdd) {
                 var roundSide = (p[0] % 10 >= 6 && p[0] >= 100) ? p[0] : p[1];
                 var other = roundSide === p[0] ? p[1] : p[0];
@@ -9929,16 +9980,16 @@
                 [3, 35, 200, 'stickers'], [3, 45, 200, 'notebooks'], [3, 55, 200, 'pencils'],
                 [4, 35, 200, 'apples'], [4, 45, 500, 'buns'], [3, 65, 500, 'comics'],
                 [3, 75, 500, 'granola bars'], [4, 55, 500, 'markers'], [2, 65, 200, 'juice boxes'],
-                [2, 75, 200, 'muffins'], [3, 45, 500, 'rubbers'], [4, 35, 500, 'cards']
+                [2, 75, 200, 'muffins'], [3, 45, 500, 'rubbers'], [4, 35, 500, 'cards'],
+                [3, 29, 200, 'badges'], [4, 29, 200, 'rulers'], [3, 39, 200, 'pens'],
+                [4, 39, 200, 'oranges'], [3, 49, 200, 'keychains'], [4, 49, 500, 'lollies'],
+                [5, 35, 200, 'sweets'], [5, 45, 500, 'yoghurts'], [3, 85, 500, 'folders'],
+                [4, 65, 500, 'crayons'], [4, 75, 500, 'sandwiches'], [3, 59, 200, 'stamps'],
+                [5, 29, 200, 'marbles'], [5, 39, 500, 'cakes'], [2, 85, 200, 'drinks'],
+                [3, 95, 500, 'books'], [4, 85, 500, 'posters'], [5, 49, 500, 'tickets'],
+                [3, 68, 500, 'brushes'], [4, 28, 200, 'beads']
             ];
-            var sp = specs[Math.floor(Math.random() * specs.length)];
-            for (var tries = 0; tries < 10; tries++) {
-                var k = 'sh:' + sp[0] + 'x' + sp[1] + '_' + sp[2];
-                if (prepPackRecent.indexOf(k) === -1) break;
-                sp = specs[Math.floor(Math.random() * specs.length)];
-            }
-            prepPackRecent.push('sh:' + sp[0] + 'x' + sp[1] + '_' + sp[2]);
-            if (prepPackRecent.length > 10) prepPackRecent.shift();
+            var sp = pickUnseenFromPool('shopping', specs, function (s) { return s[0] + 'x' + s[1] + '_' + s[2]; });
             var qty = sp[0], unitC = sp[1], paidC = sp[2], noun = sp[3];
             var upC = Math.ceil(unitC / 10) * 10;
             var diffC = upC - unitC;

@@ -1891,6 +1891,35 @@
         }
         body.pack-nether .q-category-badge { background: #7f1d1d; color: #fed7aa; border-color: #f97316; }
         body.pack-nether .pack-btn { background: rgba(153, 27, 27, 0.94); border-color: #f97316; color: #ffedd5; }
+        html.pack-homealone,
+        body.pack-homealone {
+            background: linear-gradient(180deg, #0b1630 0%, #1d3557 44%, #7f1d1d 100%) !important;
+        }
+        body.pack-homealone .world-scenery { --xmas-snow-op: 1; }
+        body.pack-homealone .snow-layer { display: block; }
+        body.pack-homealone .q-lights { display: flex; }
+        body.pack-homealone .ha-prop { display: block; }
+        .ha-prop { display: none; position: absolute; bottom: 0; pointer-events: none; z-index: 3; }
+        .ha-house { left: 26px; width: min(26vw, 152px); height: auto; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)); }
+        .ha-trap { right: 28px; width: min(17vw, 82px); height: auto; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.4)); }
+        body.pack-homealone .ground {
+            background-color: #7f1d1d;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Crect width='32' height='32' fill='%237f1d1d'/%3E%3Crect x='0' y='0' width='32' height='7' fill='%23f8fafc'/%3E%3Crect x='0' y='7' width='32' height='2' fill='%23cbd5e1'/%3E%3Crect x='0' y='10' width='15' height='9' fill='%23991b1b'/%3E%3Crect x='17' y='10' width='15' height='9' fill='%23b91c1c'/%3E%3Crect x='8' y='21' width='15' height='9' fill='%23991b1b'/%3E%3C/svg%3E");
+            border-top-color: #ffffff;
+        }
+        body.pack-homealone .brick-btn:not(.is-correct):not(.is-wrong):not(.test-opt) {
+            background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
+            border-color: #fde047;
+            color: #fffbeb;
+            box-shadow: 0 5px 0 #450a0a;
+        }
+        body.pack-homealone .q-category-badge { background: #991b1b; color: #fef08a; border-color: #fde047; }
+        body.pack-homealone .pack-btn { background: rgba(153, 27, 27, 0.95); border-color: #fde047; color: #fef9c3; }
+        .collection-tab.ha-tab.is-on { background: #b91c1c; color: #fef9c3; box-shadow: inset 0 2px 0 #fde047; }
+        @media (max-width: 520px) {
+            .ha-house { width: 92px; left: 8px; }
+            .ha-trap { width: 54px; right: 10px; }
+        }
         body.pack-galaxy .ground {
             background-color: #1e1b4b;
             border-top-color: #38bdf8;
@@ -3610,7 +3639,7 @@
             <button id="loginBtn" class="login-btn" onclick="appLogin()">LOGIN & PLAY</button>
             <button class="guest-btn" onclick="playAsGuest()">PLAY AS GUEST</button>
             <p class="account-note">Playing as guest keeps progress on this device only. Log in with the same email on every phone and tablet to share friends, coins, and streak.</p>
-            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-08a</p>
+            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-09a</p>
             <button type="button" class="guest-btn collection-menu-btn" onclick="openCollection()">CHARACTER COLLECTION</button>
             <button type="button" class="guest-btn collection-menu-btn tables-menu-btn" onclick="openTimesTables()">× TIMES TABLES STUDY</button>
 
@@ -3668,6 +3697,7 @@
                     <button type="button" class="ctrl-opt" data-pack="galaxy" role="menuitemradio" onclick="setThemePack('galaxy')"><span id="packOptGalaxy">🌌 Space Galaxy</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
                     <button type="button" class="ctrl-opt" data-pack="diwali" role="menuitemradio" onclick="setThemePack('diwali')"><span>🪔 Diwali Pack</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
                     <button type="button" class="ctrl-opt" data-pack="sonic" role="menuitemradio" onclick="setThemePack('sonic')"><span>💨 Sonic Zone</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
+                    <button type="button" class="ctrl-opt" data-pack="homealone" role="menuitemradio" onclick="setThemePack('homealone')"><span>🏠 Home Alone</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
                     <button type="button" class="ctrl-opt" data-pack="christmas" role="menuitemradio" onclick="setThemePack('christmas')"><span>🎄 Christmas Pack</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
                     <button type="button" class="ctrl-opt" data-pack="classic" role="menuitemradio" onclick="setThemePack('classic')"><span>🍄 Classic World</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
                 </div>
@@ -3676,6 +3706,7 @@
                 <button type="button" id="musicBtn" class="music-btn" onclick="toggleMusicMenu(event)" aria-haspopup="true" aria-expanded="false" aria-label="Music selector"><span id="musicBtnLabel">🎵 OFF</span><span class="ctrl-caret" aria-hidden="true">▾</span></button>
                 <div id="musicMenu" class="ctrl-menu" role="menu" hidden>
                     <button type="button" class="ctrl-opt is-active" data-track="off" role="menuitemradio" onclick="selectMusicTrack('off')"><span>🔇 Music: Off</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
+                    <button type="button" class="ctrl-opt" data-track="homealone" role="menuitemradio" onclick="selectMusicTrack('homealone')"><span>🏠 Home Alone: Carol of Bells</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
                     <button type="button" class="ctrl-opt" data-track="minecraft" role="menuitemradio" onclick="selectMusicTrack('minecraft')"><span>⛏️ Minecraft: Sweden</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
                     <button type="button" class="ctrl-opt" data-track="diwali" role="menuitemradio" onclick="selectMusicTrack('diwali')"><span>🪔 Diwali: Festival Music</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
                     <button type="button" class="ctrl-opt" data-track="mario" role="menuitemradio" onclick="selectMusicTrack('mario')"><span>🍄 Super Mario</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
@@ -4051,6 +4082,30 @@
         <svg class="diwali-prop diwali-rangoli" viewBox="0 0 68 54"><use href="#px-diwali-rangoli"/></svg>
         <svg class="sonic-prop sonic-loop" viewBox="0 0 88 76"><use href="#px-sonic-loop"/></svg>
         <svg class="mc-prop mc-creeper" viewBox="0 0 96 76"><use href="#px-mc-creeper"/></svg>
+        <svg class="ha-prop ha-house" viewBox="0 0 120 96" aria-hidden="true">
+            <rect x="82" y="8" width="12" height="24" fill="#7f1d1d" stroke="#1e293b" stroke-width="2"/>
+            <rect x="80" y="6" width="16" height="4" rx="2" fill="#f8fafc"/>
+            <polygon points="8,36 60,10 112,36" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+            <polygon points="8,36 60,10 112,36 106,40 60,17 14,40" fill="#f8fafc"/>
+            <rect x="14" y="36" width="92" height="58" fill="#991b1b" stroke="#0f172a" stroke-width="2.5"/>
+            <rect x="22" y="44" width="16" height="16" rx="2" fill="#fde047" stroke="#451a03" stroke-width="2"/>
+            <rect x="52" y="44" width="16" height="16" rx="2" fill="#fef08a" stroke="#451a03" stroke-width="2"/>
+            <rect x="82" y="44" width="16" height="16" rx="2" fill="#fde047" stroke="#451a03" stroke-width="2"/>
+            <rect x="22" y="68" width="16" height="16" rx="2" fill="#fef08a" stroke="#451a03" stroke-width="2"/>
+            <rect x="82" y="68" width="16" height="16" rx="2" fill="#fde047" stroke="#451a03" stroke-width="2"/>
+            <rect x="50" y="66" width="20" height="28" rx="2" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+            <circle cx="60" cy="77" r="5" fill="#15803d" stroke="#dc2626" stroke-width="2"/>
+        </svg>
+        <svg class="ha-prop ha-trap" viewBox="0 0 64 92" aria-hidden="true">
+            <rect x="28" y="20" width="6" height="72" fill="#1e293b"/>
+            <rect x="20" y="84" width="22" height="8" rx="2" fill="#0f172a"/>
+            <rect x="20" y="6" width="22" height="16" rx="4" fill="#fef08a" stroke="#1e293b" stroke-width="2.5"/>
+            <polygon points="18,8 31,1 44,8" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+            <line x1="34" y1="24" x2="48" y2="54" stroke="#e2e8f0" stroke-width="2"/>
+            <rect x="40" y="52" width="16" height="18" rx="3" fill="#dc2626" stroke="#1e293b" stroke-width="2"/>
+            <rect x="40" y="52" width="16" height="5" fill="#e2e8f0"/>
+            <circle cx="48" cy="63" r="3.5" fill="#fde047"/>
+        </svg>
         <div class="sky-row">
             <span class="deco-brick"></span>
             <span class="deco-brick"></span>
@@ -4087,6 +4142,7 @@
                 <button type="button" class="collection-tab" id="collectionTabSpeed" role="tab" aria-selected="false" onclick="setCollectionPage('speed')">SPEED</button>
                 <button type="button" class="collection-tab craft-tab" id="collectionTabCraft" role="tab" aria-selected="false" onclick="setCollectionPage('craft')">CRAFT</button>
                 <button type="button" class="collection-tab xmas-tab" id="collectionTabXmas" role="tab" aria-selected="false" onclick="setCollectionPage('xmas')">FESTIVE</button>
+                <button type="button" class="collection-tab ha-tab" id="collectionTabHomeAlone" role="tab" aria-selected="false" onclick="setCollectionPage('homealone')">HOME ALONE</button>
                 <button type="button" class="collection-tab gold-tab" id="collectionTabGold" role="tab" aria-selected="false" onclick="setCollectionPage('gold')">GOLD</button>
                 <button type="button" class="collection-tab shop-tab" id="collectionTabShop" role="tab" aria-selected="false" onclick="setCollectionPage('shop')">SHOP</button>
             </div>
@@ -4332,7 +4388,13 @@
             mc_dragon: { icon: '\uD83D\uDC09', badge: '\uD83D\uDC09 Dragon Breath', jump: 'jump-hover', idle: 'idle-hover', fx: 'psychic', sfx: 'psychic', superTitle: 'ENDER BREATH!' },
             mc_warden: { icon: '\uD83D\uDD35', badge: '\uD83D\uDD35 Sonic Boom', jump: 'jump-heavy', idle: '', fx: 'iceball', sfx: 'heavy', superTitle: 'SCULK BLAST!' },
             mc_axolotl: { icon: '\uD83C\uDF38', badge: '\uD83C\uDF38 Bubble Dash', jump: 'jump-flutter', idle: '', fx: 'pink', sfx: 'yoshi', superTitle: 'AXOLOTL SPLASH!' },
-            mc_skeleton: { icon: '\uD83C\uDFF9', badge: '\uD83C\uDFF9 Bone Arrow', jump: 'jump-hop', idle: '', fx: 'classic', sfx: 'turbo', superTitle: 'BULLSEYE SHOT!' }
+            mc_skeleton: { icon: '\uD83C\uDFF9', badge: '\uD83C\uDFF9 Bone Arrow', jump: 'jump-hop', idle: '', fx: 'classic', sfx: 'turbo', superTitle: 'BULLSEYE SHOT!' },
+            ha_kevin: { icon: '\uD83C\uDFA8', badge: '\uD83C\uDFA8 Paint Trap', jump: 'jump-hop', idle: '', fx: 'fire', sfx: 'classic', superTitle: 'BOOBY TRAP BLAST!' },
+            ha_harry: { icon: '\uD83D\uDD26', badge: '\uD83D\uDD26 Wet Bandit', jump: 'jump-hop', idle: '', fx: 'classic', sfx: 'turbo', superTitle: 'GOLD TOOTH FLASH!' },
+            ha_marv: { icon: '\uD83D\uDD77\uFE0F', badge: '\uD83D\uDD77\uFE0F Sticky Step', jump: 'jump-hop', idle: '', fx: 'classic', sfx: 'classic', superTitle: 'TARANTULA JUMP!' },
+            ha_marley: { icon: '\u2744\uFE0F', badge: '\u2744\uFE0F Snow Shovel', jump: 'jump-hop', idle: '', fx: 'ice', sfx: 'classic', superTitle: 'SHOVEL HERO!' },
+            ha_pigeon: { icon: '\uD83D\uDD4A\uFE0F', badge: '\uD83D\uDD4A\uFE0F Dove Swoop', jump: 'jump-hop', idle: '', fx: 'star', sfx: 'classic', superTitle: 'TURTLE DOVE FLIGHT!' },
+            ha_buzz: { icon: '\uD83D\uDD78\uFE0F', badge: '\uD83D\uDD78\uFE0F Web Bounce', jump: 'jump-hop', idle: '', fx: 'classic', sfx: 'turbo', superTitle: 'SPIDER SCARE!' }
         };
 
         var heroSuperStreak = -1;
@@ -4683,7 +4745,7 @@
         var serverSeen = false;
         var extraCloudDocs = [];
         var cloudStatusText = '';
-        var APP_BUILD = '2026-12-08a';
+        var APP_BUILD = '2026-12-09a';
         var latestKnownBuild = '';
         var playMode = 'classic';
         var pendingTestChoice = null;
@@ -10790,6 +10852,7 @@
             galaxy: { id: 'galaxy', bodyClass: 'pack-galaxy', shortLabel: '\uD83C\uDF0C GALAXY', sky: '#10183d', music: 'sonic', lockedCost: 250 },
             diwali: { id: 'diwali', bodyClass: 'pack-diwali', shortLabel: '\uD83E\uDE94 DIWALI', sky: '#3a1668', music: 'diwali' },
             sonic: { id: 'sonic', bodyClass: 'pack-sonic', shortLabel: '\uD83D\uDCA8 SONIC', sky: '#1676f3', music: 'sonic' },
+            homealone: { id: 'homealone', bodyClass: 'pack-homealone', shortLabel: '\uD83C\uDFE0 ALONE', sky: '#0f1f3d', music: 'homealone' },
             christmas: { id: 'christmas', bodyClass: 'pack-christmas', shortLabel: '\uD83C\uDF84 XMAS', sky: '#183f78', music: 'xmas' },
             classic: { id: 'classic', bodyClass: '', shortLabel: '\uD83C\uDF44 CLASSIC', sky: '#5C94FC', music: 'mario' }
         };
@@ -11126,7 +11189,7 @@
             document.body.style.backgroundColor = pack.sky;
             metaTheme = document.querySelector('meta[name="theme-color"]');
             if (metaTheme) metaTheme.setAttribute('content', pack.sky);
-            if (packId === 'christmas') ensureSnowflakes();
+            if (packId === 'christmas' || packId === 'homealone') ensureSnowflakes();
             if (packId === 'diwali') ensureDiwaliLights();
             if (packId === 'sonic') ensureSonicEffects();
             if (packId === 'minecraft') ensureMinecraftEffects();
@@ -11458,6 +11521,57 @@
             }
         }
 
+        function scheduleHomeAloneStep(ctx, dest, step, t, stepSec) {
+            var s = step % 96;
+            var bar = Math.floor(s / 6);
+            var beat = s % 6;
+            var ostinato = [79, 78, 79, 76];
+            var bassLine = [52, 52, 52, 52, 55, 55, 57, 57, 59, 59, 57, 55, 54, 54, 52, 52];
+            var lead = null;
+            if (bar < 4) {
+                if (beat === 0) lead = 79;
+                else if (beat === 2) lead = 78;
+                else if (beat === 3) lead = 79;
+                else if (beat === 4) lead = 76;
+            } else if (bar < 8) {
+                var hi = bar < 6 ? [83, 81, 83, 79] : [88, 86, 84, 83];
+                if (beat === 0) lead = hi[0];
+                else if (beat === 2) lead = hi[1];
+                else if (beat === 3) lead = hi[2];
+                else if (beat === 4) lead = hi[3];
+            } else if (bar < 12) {
+                var desc = [83, 81, 79, 78][bar - 8];
+                if (beat === 0) lead = desc;
+                else if (beat === 2) lead = desc - 1;
+                else if (beat === 3) lead = desc;
+                else if (beat === 4) lead = desc - 3;
+            } else {
+                var bell = ostinato;
+                if (beat === 0) lead = bell[0] + 12;
+                else if (beat === 2) lead = bell[1] + 12;
+                else if (beat === 3) lead = bell[2] + 12;
+                else if (beat === 4) lead = bell[3] + 12;
+            }
+            if (lead) {
+                chipVoice(ctx, dest, midiFreq(lead), 'triangle', t, stepSec * 1.65, 0.072);
+                chipVoice(ctx, dest, midiFreq(lead + 12), 'sine', t, stepSec * 0.9, 0.026);
+            }
+            if (bar >= 4) {
+                var sub = null;
+                if (beat === 0) sub = 67;
+                else if (beat === 2) sub = 66;
+                else if (beat === 3) sub = 67;
+                else if (beat === 4) sub = 64;
+                if (sub) chipVoice(ctx, dest, midiFreq(sub), 'square', t, stepSec * 0.9, 0.022, 1800);
+            }
+            if (beat === 0) {
+                chipVoice(ctx, dest, midiFreq(bassLine[bar]), 'triangle', t, stepSec * 4.8, 0.088);
+                chipPerc(ctx, dest, t, 0.045, 0.025, 7800);
+            } else if (beat === 3) {
+                chipPerc(ctx, dest, t, 0.028, 0.015, 8400);
+            }
+        }
+
         function startChipMusic(mode) {
             stopChipMusic();
             if (!audioCtx) return;
@@ -11467,12 +11581,13 @@
             chipMaster.connect(audioCtx.destination);
             chipStep = 0;
             chipNextTime = audioCtx.currentTime + 0.04;
-            var stepSec = mode === 'diwali' ? 0.106 : (mode === 'xmas' ? 0.098 : 0.095);
+            var stepSec = mode === 'diwali' ? 0.106 : (mode === 'homealone' ? 0.094 : (mode === 'xmas' ? 0.098 : 0.095));
             var dest = chipMaster;
             function pump() {
                 if (!chipMaster || chipMaster !== dest) return;
                 while (chipNextTime < audioCtx.currentTime + 0.24) {
                     if (mode === 'diwali') scheduleDiwaliStep(audioCtx, dest, chipStep, chipNextTime, stepSec);
+                    else if (mode === 'homealone') scheduleHomeAloneStep(audioCtx, dest, chipStep, chipNextTime, stepSec);
                     else if (mode === 'xmas') scheduleXmasStep(audioCtx, dest, chipStep, chipNextTime, stepSec);
                     else scheduleSonicStep(audioCtx, dest, chipStep, chipNextTime, stepSec);
                     chipStep++;
@@ -11487,7 +11602,7 @@
             try {
                 if (window.localStorage) {
                     var t = String(localStorage.getItem('marioMathMusicTrack') || '').trim().toLowerCase();
-                    if (t === 'mario' || t === 'sonic' || t === 'xmas' || t === 'diwali' || t === 'minecraft') return t;
+                    if (t === 'mario' || t === 'sonic' || t === 'xmas' || t === 'diwali' || t === 'minecraft' || t === 'homealone') return t;
                 }
             } catch (e) {}
             var pack = THEME_PACKS[activeThemePackId()];
@@ -11500,6 +11615,7 @@
             var opts = document.querySelectorAll('#musicMenu .ctrl-opt');
             var labels = {
                 off: '\uD83C\uDFB5 OFF',
+                homealone: '\uD83D\uDD0A ALONE',
                 minecraft: '\uD83D\uDD0A CRAFT',
                 diwali: '\uD83D\uDD0A DIWALI',
                 mario: '\uD83D\uDD0A MARIO',
@@ -11685,7 +11801,7 @@
 
         function selectMusicTrack(trackId) {
             var bgm = document.getElementById('bgm');
-            if (trackId !== 'off' && trackId !== 'mario' && !isScTrack(trackId)) trackId = 'off';
+            if (trackId !== 'off' && trackId !== 'mario' && trackId !== 'homealone' && !isScTrack(trackId)) trackId = 'off';
             musicMode = trackId;
             musicPausedForCard = false;
             stopChipMusic();
@@ -11703,6 +11819,8 @@
                     try { bgm.currentTime = 0; } catch (e) {}
                     bgm.play().catch(function () {});
                 }
+            } else if (trackId === 'homealone') {
+                startChipMusic('homealone');
             } else if (isScTrack(trackId)) {
                 startCloudTrack(trackId);
             }
@@ -11743,6 +11861,8 @@
             musicPausedForCard = false;
             if (musicMode === 'mario') {
                 if (bgm) bgm.play().catch(function () {});
+            } else if (musicMode === 'homealone') {
+                startChipMusic('homealone');
             } else if (isScTrack(musicMode)) {
                 if (scUsingFallback) startChipMusic(musicMode);
                 else if (scWidget && scWidgetReady) {
@@ -12069,7 +12189,13 @@
             ]},
             { id: 'mc_skeleton', team: 'craft', name: 'Skeleton', short: 'Skeleton', fact: 'Skeleton aims carefully with a trusty bow — slow and steady wins every shot!', colors: { K:'#141414', W:'#e2e8f0', G:'#94a3b8', D:'#334155', N:'#78350f' }, pixels: [
                 '....KKKKKKKK....','....KWWWWWWK....','....KWKWWKWK....','....KWWGGWWK....','....KWKKKKWK....','....KKKKKKKK....','...KWWGWWGWWK...','..KW.KWWWWK.WK..','..KW.KWGWWK.WKN.','..KW.KWWWWK.WKN.','.....KWWWWK.....','.....KWW.WK.....','.....KGG.GK.....','.....KKK.KK.....','................','................'
-            ]}
+            ]},
+            { id: 'ha_kevin', team: 'homealone', name: 'Kevin', short: 'Kevin', fact: 'Kevin defends the house on Christmas Eve with clever booby traps and quick thinking!', colors: { K:'#141414', Y:'#facc15', S:'#fed7aa', R:'#dc2626', G:'#15803d', B:'#1d4ed8' }, pixels: [] },
+            { id: 'ha_harry', team: 'homealone', name: 'Harry', short: 'Harry', fact: 'Harry has a shiny gold tooth and always walks straight into Kevin\'s wildest traps!', colors: { K:'#141414', D:'#1f2937', S:'#fed7aa', Y:'#facc15', G:'#475569' }, pixels: [] },
+            { id: 'ha_marv', team: 'homealone', name: 'Marv', short: 'Marv', fact: 'Marv is the tallest Wet Bandit — watch out for icy steps and runaway tarantulas!', colors: { K:'#141414', N:'#78350f', S:'#fed7aa', G:'#166534', R:'#dc2626' }, pixels: [] },
+            { id: 'ha_marley', team: 'homealone', name: 'Old Man Marley', short: 'Marley', fact: 'Old Man Marley keeps the snowy sidewalks safe with his trusty snow shovel and a big heart!', colors: { K:'#141414', W:'#f8fafc', S:'#fed7aa', D:'#334155', B:'#94a3b8' }, pixels: [] },
+            { id: 'ha_pigeon', team: 'homealone', name: 'Pigeon Lady', short: 'Pigeon Lady', fact: 'Pigeon Lady befriends every dove in Central Park and shares two turtle doves of friendship!', colors: { K:'#141414', B:'#475569', S:'#fed7aa', W:'#f8fafc', G:'#94a3b8' }, pixels: [] },
+            { id: 'ha_buzz', team: 'homealone', name: 'Buzz\'s Spider', short: 'Spider', fact: 'Buzz\'s fuzzy tarantula wears a tiny Santa hat and scares away burglars in one leap!', colors: { K:'#141414', N:'#451a03', R:'#dc2626', W:'#f8fafc', Y:'#facc15' }, pixels: [] }
         ];
 
         var MARIO_ART = { id: 'mario', name: 'Mario', short: 'Mario', fact: 'Gold Mario shines from head to toe after solving stacks of tricky maths!' };
@@ -13662,6 +13788,112 @@
                 pth('M49 20 L49 44', null, '#cbd5e1', 1.2);
                 return;
             }
+            if (id === 'ha_kevin') {
+                rr(22, 46, 8, 12, 3, '#1e3a8a', K, 2);
+                rr(34, 46, 8, 12, 3, '#1e3a8a', K, 2);
+                ell(25, 57, 6, 3.5, '#78350f', K, 2);
+                ell(39, 57, 6, 3.5, '#78350f', K, 2);
+                rr(19, 30, 26, 18, 6, '#dc2626', K, 2.2);
+                rr(20, 35, 24, 3.2, 1, '#15803d', null, 0);
+                rr(20, 41, 24, 2.6, 1, '#f8fafc', null, 0);
+                ell(32, 20, 12.5, 11.5, '#fed7aa', K, 2.2);
+                pth('M19 18 Q21 7 32 7 Q43 7 45 18 Q40 13 32 13 Q24 13 19 18 Z', '#facc15', K, 2);
+                ell(27.5, 19.5, 2.2, 2.8, K, null, 0);
+                ell(36.5, 19.5, 2.2, 2.8, K, null, 0);
+                ell(28.2, 18.6, 0.8, 0.9, '#ffffff', null, 0);
+                ell(37.2, 18.6, 0.8, 0.9, '#ffffff', null, 0);
+                ell(32, 25.5, 2.8, 3.4, '#7f1d1d', K, 1.5);
+                ell(20.5, 25, 4.2, 5.2, '#fed7aa', K, 2);
+                ell(43.5, 25, 4.2, 5.2, '#fed7aa', K, 2);
+                return;
+            }
+            if (id === 'ha_harry') {
+                rr(21, 46, 8.5, 12, 3, '#1e293b', K, 2);
+                rr(34.5, 46, 8.5, 12, 3, '#1e293b', K, 2);
+                ell(24.5, 57, 6.2, 3.5, '#0f172a', K, 2);
+                ell(39.5, 57, 6.2, 3.5, '#0f172a', K, 2);
+                rr(17, 29, 30, 19, 6, '#334155', K, 2.2);
+                rr(28, 30, 8, 17, 2, '#1e293b', null, 0);
+                ell(32, 20, 12, 11, '#fed7aa', K, 2.2);
+                pth('M19 16 Q21 5 32 5 Q43 5 45 16 Z', '#111827', K, 2.2);
+                rr(18, 13.5, 28, 4.5, 2, '#374151', K, 1.8);
+                ell(27.5, 20, 2, 2.3, K, null, 0);
+                ell(36.5, 20, 2, 2.3, K, null, 0);
+                rr(26, 24.5, 12, 3.6, 1.5, '#ffffff', K, 1.5);
+                rr(33.5, 25, 2.8, 2.6, 0.5, '#facc15', null, 0);
+                pth('M49 24 L53 44 L57 42', null, '#94a3b8', 3.2);
+                return;
+            }
+            if (id === 'ha_marv') {
+                rr(23, 46, 7.5, 12, 2.5, '#1e293b', K, 2);
+                rr(33.5, 46, 7.5, 12, 2.5, '#1e293b', K, 2);
+                ell(26, 57, 6, 3.4, '#451a03', K, 2);
+                ell(38, 57, 6, 3.4, '#451a03', K, 2);
+                rr(19, 28, 26, 20, 5, '#166534', K, 2.2);
+                rr(22, 28, 20, 5.2, 2, '#dc2626', K, 1.8);
+                rr(35, 31, 5.5, 10, 2, '#dc2626', K, 1.8);
+                ell(32, 18.5, 11.5, 11, '#fed7aa', K, 2.2);
+                ell(22, 12, 5.5, 5, '#78350f', K, 2);
+                ell(32, 9.5, 7, 5.5, '#78350f', K, 2);
+                ell(42, 12, 5.5, 5, '#78350f', K, 2);
+                ell(27.5, 18.5, 2.2, 2.6, K, null, 0);
+                ell(36.5, 18.5, 2.2, 2.6, K, null, 0);
+                pth('M26 24.5 Q32 22 38 24.5', null, '#78350f', 2.4);
+                return;
+            }
+            if (id === 'ha_marley') {
+                rr(22, 46, 8, 12, 3, '#1e293b', K, 2);
+                rr(34, 46, 8, 12, 3, '#1e293b', K, 2);
+                ell(25, 57, 6, 3.4, '#334155', K, 2);
+                ell(39, 57, 6, 3.4, '#334155', K, 2);
+                rr(18, 29, 28, 19, 6, '#475569', K, 2.2);
+                ell(32, 19, 12, 11, '#fed7aa', K, 2.2);
+                pth('M20 16 Q23 6 32 6 Q41 6 44 16 Q37 12 32 12 Q27 12 20 16 Z', '#e2e8f0', K, 2);
+                pth('M21 22 Q32 34 43 22 Q38 30 32 30 Q26 30 21 22 Z', '#f8fafc', K, 2);
+                ell(27.5, 18.5, 2, 2.2, K, null, 0);
+                ell(36.5, 18.5, 2, 2.2, K, null, 0);
+                pth('M49 16 L49 48', null, '#78350f', 3.2);
+                rr(43.5, 45, 11, 10, 2, '#94a3b8', K, 2);
+                return;
+            }
+            if (id === 'ha_pigeon') {
+                rr(22, 46, 8, 12, 3, '#334155', K, 2);
+                rr(34, 46, 8, 12, 3, '#334155', K, 2);
+                ell(25, 57, 6, 3.4, '#1e293b', K, 2);
+                ell(39, 57, 6, 3.4, '#1e293b', K, 2);
+                rr(17, 29, 30, 20, 7, '#475569', K, 2.2);
+                rr(23, 29, 18, 5, 2, '#94a3b8', K, 1.8);
+                ell(32, 19.5, 11.5, 10.5, '#fed7aa', K, 2.2);
+                ell(32, 10.5, 13.5, 5.5, '#64748b', K, 2.2);
+                ell(27.5, 19.5, 1.9, 2.2, K, null, 0);
+                ell(36.5, 19.5, 1.9, 2.2, K, null, 0);
+                pth('M27.5 24.5 Q32 27.5 36.5 24.5', null, '#9f1239', 1.8);
+                ell(14, 28, 6.2, 4.5, '#f8fafc', K, 1.8);
+                ell(11, 24.5, 3.2, 3, '#f8fafc', K, 1.6);
+                ell(50, 28, 6.2, 4.5, '#f8fafc', K, 1.8);
+                ell(53, 24.5, 3.2, 3, '#f8fafc', K, 1.6);
+                return;
+            }
+            if (id === 'ha_buzz') {
+                pth('M22 36 Q10 28 7 40', null, '#451a03', 3.4);
+                pth('M22 40 Q10 40 8 51', null, '#451a03', 3.4);
+                pth('M24 44 Q14 50 15 58', null, '#451a03', 3.4);
+                pth('M42 36 Q54 28 57 40', null, '#451a03', 3.4);
+                pth('M42 40 Q54 40 56 51', null, '#451a03', 3.4);
+                pth('M40 44 Q50 50 49 58', null, '#451a03', 3.4);
+                ell(32, 39, 15, 12.5, '#78350f', K, 2.4);
+                ell(32, 32, 11.5, 9.5, '#451a03', K, 2.2);
+                ell(27.5, 31.5, 3.2, 3.4, '#ffffff', K, 1.6);
+                ell(36.5, 31.5, 3.2, 3.4, '#ffffff', K, 1.6);
+                ell(28, 31.8, 1.6, 1.8, K, null, 0);
+                ell(36, 31.8, 1.6, 1.8, K, null, 0);
+                ell(23.5, 29.5, 1.6, 1.6, '#facc15', K, 1.2);
+                ell(40.5, 29.5, 1.6, 1.6, '#facc15', K, 1.2);
+                pth('M23 24 L32 10 L41 24 Z', '#dc2626', K, 2);
+                rr(21, 22, 22, 4.5, 2, '#f8fafc', K, 1.8);
+                ell(32, 10, 3.2, 3.2, '#f8fafc', K, 1.8);
+                return;
+            }
             drawSpeedster({ fur: ['#3b82f6', '#1d4ed8', '#1e3a8a'], shoe: ['#ef4444', '#dc2626', '#991b1b'], belly: '#facc15', visor: true, backPath: 'M18 15 L6 19 L17 25 Z M46 15 L58 19 L47 25 Z' });
         }
 
@@ -13846,6 +14078,7 @@
         function setCollectionPage(page) {
             if (page === 'shop') collectionPage = 'shop';
             else if (page === 'gold') collectionPage = 'gold';
+            else if (page === 'homealone') collectionPage = 'homealone';
             else if (page === 'xmas') collectionPage = 'xmas';
             else if (page === 'craft') collectionPage = 'craft';
             else if (page === 'speed') collectionPage = 'speed';
@@ -13864,6 +14097,7 @@
                 else if (page === 'speed' && team === 'speed') list.push(CHARACTERS[i]);
                 else if (page === 'craft' && team === 'craft') list.push(CHARACTERS[i]);
                 else if (page === 'xmas' && team === 'xmas') list.push(CHARACTERS[i]);
+                else if (page === 'homealone' && team === 'homealone') list.push(CHARACTERS[i]);
                 else if (page === 'normal' && team === 'normal') list.push(CHARACTERS[i]);
             }
             return list;
@@ -13918,8 +14152,9 @@
             var onSpeed = collectionPage === 'speed';
             var onCraft = collectionPage === 'craft';
             var onXmas = collectionPage === 'xmas';
-            var onNormal = !onShop && !onGold && !onPower && !onSpeed && !onCraft && !onXmas;
-            var pageKey = onGold ? 'gold' : (onXmas ? 'xmas' : (onCraft ? 'craft' : (onSpeed ? 'speed' : (onPower ? 'power' : 'normal'))));
+            var onHomeAlone = collectionPage === 'homealone';
+            var onNormal = !onShop && !onGold && !onPower && !onSpeed && !onCraft && !onXmas && !onHomeAlone;
+            var pageKey = onGold ? 'gold' : (onHomeAlone ? 'homealone' : (onXmas ? 'xmas' : (onCraft ? 'craft' : (onSpeed ? 'speed' : (onPower ? 'power' : 'normal')))));
             var pageList = onShop ? [] : charactersForPage(pageKey);
             var countEl = document.getElementById('collectionCountLabel');
             var hintEl = document.getElementById('collectionHint');
@@ -13930,6 +14165,7 @@
             var tabSpeed = document.getElementById('collectionTabSpeed');
             var tabCraft = document.getElementById('collectionTabCraft');
             var tabXmas = document.getElementById('collectionTabXmas');
+            var tabHomeAlone = document.getElementById('collectionTabHomeAlone');
             var tabGold = document.getElementById('collectionTabGold');
             var tabShop = document.getElementById('collectionTabShop');
             var claimed = dateClaimed(source);
@@ -13958,6 +14194,10 @@
             if (tabXmas) {
                 tabXmas.classList.toggle('is-on', onXmas);
                 tabXmas.setAttribute('aria-selected', onXmas ? 'true' : 'false');
+            }
+            if (tabHomeAlone) {
+                tabHomeAlone.classList.toggle('is-on', onHomeAlone);
+                tabHomeAlone.setAttribute('aria-selected', onHomeAlone ? 'true' : 'false');
             }
             if (tabGold) {
                 tabGold.classList.toggle('is-on', onGold);

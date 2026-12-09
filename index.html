@@ -3639,7 +3639,7 @@
             <button id="loginBtn" class="login-btn" onclick="appLogin()">LOGIN & PLAY</button>
             <button class="guest-btn" onclick="playAsGuest()">PLAY AS GUEST</button>
             <p class="account-note">Playing as guest keeps progress on this device only. Log in with the same email on every phone and tablet to share friends, coins, and streak.</p>
-            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-09a</p>
+            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-09b</p>
             <button type="button" class="guest-btn collection-menu-btn" onclick="openCollection()">CHARACTER COLLECTION</button>
             <button type="button" class="guest-btn collection-menu-btn tables-menu-btn" onclick="openTimesTables()">× TIMES TABLES STUDY</button>
 
@@ -3706,7 +3706,7 @@
                 <button type="button" id="musicBtn" class="music-btn" onclick="toggleMusicMenu(event)" aria-haspopup="true" aria-expanded="false" aria-label="Music selector"><span id="musicBtnLabel">🎵 OFF</span><span class="ctrl-caret" aria-hidden="true">▾</span></button>
                 <div id="musicMenu" class="ctrl-menu" role="menu" hidden>
                     <button type="button" class="ctrl-opt is-active" data-track="off" role="menuitemradio" onclick="selectMusicTrack('off')"><span>🔇 Music: Off</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
-                    <button type="button" class="ctrl-opt" data-track="homealone" role="menuitemradio" onclick="selectMusicTrack('homealone')"><span>🏠 Home Alone: Carol of Bells</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
+                    <button type="button" class="ctrl-opt" data-track="homealone" role="menuitemradio" onclick="selectMusicTrack('homealone')"><span>🏠 Home Alone: Somewhere in My Memory</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
                     <button type="button" class="ctrl-opt" data-track="minecraft" role="menuitemradio" onclick="selectMusicTrack('minecraft')"><span>⛏️ Minecraft: Sweden</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
                     <button type="button" class="ctrl-opt" data-track="diwali" role="menuitemradio" onclick="selectMusicTrack('diwali')"><span>🪔 Diwali: Festival Music</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
                     <button type="button" class="ctrl-opt" data-track="mario" role="menuitemradio" onclick="selectMusicTrack('mario')"><span>🍄 Super Mario</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
@@ -4745,7 +4745,7 @@
         var serverSeen = false;
         var extraCloudDocs = [];
         var cloudStatusText = '';
-        var APP_BUILD = '2026-12-09a';
+        var APP_BUILD = '2026-12-09b';
         var latestKnownBuild = '';
         var playMode = 'classic';
         var pendingTestChoice = null;
@@ -11633,6 +11633,7 @@
         }
 
         var SC_TRACKS = {
+            homealone: { url: 'https://soundcloud.com/homealonesc/somewhere-in-my-memory-chorus', label: '\uD83C\uDFE0 Somewhere in My Memory', color: '#b91c1c', border: '#fde047' },
             minecraft: { url: 'https://soundcloud.com/c418/sweden', label: '\u26CF\uFE0F C418 \u2014 Sweden', color: '#10b981', border: '#34d399' },
             diwali: { url: 'https://soundcloud.com/shuvo-ghosh-750404745/diwali-festival-music-instrumental-ncv-no-copyright-vibes', label: '\uD83E\uDE94 Diwali Festival', color: '#f59e0b', border: '#fbbf24' },
             sonic: { url: 'https://soundcloud.com/korey-kery/sonic-cd-02-palmtree-panic', label: '\uD83D\uDCA8 Palmtree Panic', color: '#2563eb', border: '#60a5fa' },
@@ -11801,7 +11802,7 @@
 
         function selectMusicTrack(trackId) {
             var bgm = document.getElementById('bgm');
-            if (trackId !== 'off' && trackId !== 'mario' && trackId !== 'homealone' && !isScTrack(trackId)) trackId = 'off';
+            if (trackId !== 'off' && trackId !== 'mario' && !isScTrack(trackId)) trackId = 'off';
             musicMode = trackId;
             musicPausedForCard = false;
             stopChipMusic();
@@ -11819,8 +11820,6 @@
                     try { bgm.currentTime = 0; } catch (e) {}
                     bgm.play().catch(function () {});
                 }
-            } else if (trackId === 'homealone') {
-                startChipMusic('homealone');
             } else if (isScTrack(trackId)) {
                 startCloudTrack(trackId);
             }
@@ -11861,8 +11860,6 @@
             musicPausedForCard = false;
             if (musicMode === 'mario') {
                 if (bgm) bgm.play().catch(function () {});
-            } else if (musicMode === 'homealone') {
-                startChipMusic('homealone');
             } else if (isScTrack(musicMode)) {
                 if (scUsingFallback) startChipMusic(musicMode);
                 else if (scWidget && scWidgetReady) {

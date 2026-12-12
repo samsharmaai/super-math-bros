@@ -2662,6 +2662,45 @@
             color: #422006;
             box-shadow: 0 2px 0 #713f12;
         }
+        .freeze-box {
+            margin: 10px 0 12px;
+            padding: 10px 12px;
+            border: 3px solid #38bdf8;
+            border-radius: 12px;
+            background: linear-gradient(180deg, #0c4a6e 0%, #082f49 100%);
+            color: #e0f2fe;
+            text-align: center;
+        }
+        .freeze-row {
+            margin: 0 0 8px;
+            font-size: 9px;
+            line-height: 1.5;
+            color: #bae6fd;
+        }
+        .freeze-btn {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 8.5px;
+            padding: 9px 12px;
+            border: 3px solid #0284c7;
+            border-radius: 10px;
+            background: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 100%);
+            color: #082f49;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #0369a1;
+            touch-action: manipulation;
+        }
+        .freeze-btn:active { transform: translateY(2px); }
+        .freeze-btn:disabled {
+            background: #1e3a5f;
+            border-color: #38bdf8;
+            color: #7dd3fc;
+            box-shadow: none;
+            cursor: default;
+        }
+        #streakDisplay.is-frozen {
+            color: #7dd3fc !important;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.85), 2px 2px 0 #082f49 !important;
+        }
         @media (max-width: 460px) {
             .pp-title { font-size: 8px; }
             .pp-desc { font-size: 11.5px; }
@@ -3639,7 +3678,7 @@
             <button id="loginBtn" class="login-btn" onclick="appLogin()">LOGIN & PLAY</button>
             <button class="guest-btn" onclick="playAsGuest()">PLAY AS GUEST</button>
             <p class="account-note">Playing as guest keeps progress on this device only. Log in with the same email on every phone and tablet to share friends, coins, and streak.</p>
-            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-09b</p>
+            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-12a</p>
             <button type="button" class="guest-btn collection-menu-btn" onclick="openCollection()">CHARACTER COLLECTION</button>
             <button type="button" class="guest-btn collection-menu-btn tables-menu-btn" onclick="openTimesTables()">× TIMES TABLES STUDY</button>
 
@@ -3721,7 +3760,7 @@
     <div class="hud">
         <div class="hud-item"><span id="playerName" class="hud-name">MARIO</span><span id="scoreDisplay">0000</span></div>
         <div class="hud-item"><span>🪙COINS</span><span class="hud-coins-val">x<span id="coinDisplay">00</span></span></div>
-        <div class="hud-item"><span class="streak-title">🔥STREAK</span><span id="streakDisplay">0</span></div>
+        <div class="hud-item" onclick="openQuests()" style="cursor:pointer" title="Streak & Rest Days"><span class="streak-title">🔥STREAK</span><span id="streakDisplay">0</span></div>
         <div class="hud-item">
             <span>WORLD <span id="levelDisplay">1-1</span></span>
             <div id="stagePips" class="stage-pips" aria-hidden="true">
@@ -3762,6 +3801,10 @@
             <div id="questList"></div>
             <p id="questBundle" class="quest-bundle"></p>
             <p id="sharpBrainRow" class="quest-bundle"></p>
+            <div id="freezeBox" class="freeze-box">
+                <p id="freezeRow" class="freeze-row">🧊 Streak Freezes: 2 / 3</p>
+                <button type="button" id="freezeBtn" class="freeze-btn" onclick="freezeToday()">🧊 TAKE A REST DAY (FREEZE TODAY)</button>
+            </div>
             <button type="button" class="continue-btn" onclick="closeQuests()">CLOSE</button>
         </div>
     </div>
@@ -4736,7 +4779,7 @@
         }
 
         // --- APP LOGIC ---
-        let gameState = { streak: 0, lastLogin: null, coins: 0, world: 1, stage: 1, score: 0, questionsAnsweredLevel: 0, correctInLevel: 0, characters: [], dailySurpriseDate: null, goldCharacters: [], playAs: 'mario', dailyCorrectByDay: {}, practiceStats: {}, categoryStats: {} };
+        let gameState = { streak: 0, lastLogin: null, streakFreezes: 2, frozenDays: {}, coins: 0, world: 1, stage: 1, score: 0, questionsAnsweredLevel: 0, correctInLevel: 0, characters: [], dailySurpriseDate: null, goldCharacters: [], playAs: 'mario', dailyCorrectByDay: {}, practiceStats: {}, categoryStats: {} };
         var lastRemote = null;
         var writingCloud = false;
         var writeQueued = false;
@@ -4745,7 +4788,7 @@
         var serverSeen = false;
         var extraCloudDocs = [];
         var cloudStatusText = '';
-        var APP_BUILD = '2026-12-09b';
+        var APP_BUILD = '2026-12-12a';
         var latestKnownBuild = '';
         var playMode = 'classic';
         var pendingTestChoice = null;
@@ -11900,26 +11943,125 @@
             return localDateString(dt);
         }
 
+        var STREAK_FREEZE_MAX = 3;
+        var STREAK_FREEZE_COST = 40;
+
+        function ensureStreakFreezeState(state) {
+            var st = state || gameState;
+            if (!st) return 0;
+            if (typeof st.streakFreezes !== 'number' || !isFinite(st.streakFreezes)) st.streakFreezes = 2;
+            st.streakFreezes = Math.max(0, Math.min(STREAK_FREEZE_MAX, Math.floor(st.streakFreezes)));
+            if (!st.frozenDays || typeof st.frozenDays !== 'object') st.frozenDays = {};
+            return st.streakFreezes;
+        }
+
+        function calendarDaysBetween(dayA, dayB) {
+            var ma = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dayA || ''));
+            var mb = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dayB || ''));
+            if (!ma || !mb) return 0;
+            var ta = Date.UTC(Number(ma[1]), Number(ma[2]) - 1, Number(ma[3]));
+            var tb = Date.UTC(Number(mb[1]), Number(mb[2]) - 1, Number(mb[3]));
+            return Math.round((tb - ta) / 86400000);
+        }
+
+        function addDaysToKey(dayStr, offset) {
+            var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dayStr || ''));
+            if (!m) return '';
+            var d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + offset));
+            var mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+            var dd = String(d.getUTCDate()).padStart(2, '0');
+            return d.getUTCFullYear() + '-' + mm + '-' + dd;
+        }
+
+        function isDayFrozen(dayStr, state) {
+            var st = state || gameState;
+            return !!(st && st.frozenDays && dayStr && st.frozenDays[dayStr]);
+        }
+
+        function awardStreakFreeze() {
+            var cur = ensureStreakFreezeState(gameState);
+            if (cur >= STREAK_FREEZE_MAX) return false;
+            gameState.streakFreezes = cur + 1;
+            return true;
+        }
+
+        function freezeToday() {
+            var now = new Date();
+            var today = localDateString(new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+            var freezes = ensureStreakFreezeState(gameState);
+            if (isDayFrozen(today, gameState)) return;
+            if (freezes <= 0) {
+                try { showCheer(['No Streak Freezes left — get one in Shop (40 coins) or finish 3 quests!']); } catch (e) {}
+                return;
+            }
+            gameState.streakFreezes = freezes - 1;
+            gameState.frozenDays[today] = true;
+            gameState.lastLogin = today;
+            try { saveGame(true); } catch (e) {}
+            try { updateUI(); } catch (e) {}
+            try { renderQuestList(); } catch (e) {}
+            try { showCheer(['\uD83E\uDDCA Rest Day active! Your streak is safe \u2014 enjoy your break!']); } catch (e) {}
+        }
+
+        function buyStreakFreeze() {
+            var freezes = ensureStreakFreezeState(gameState);
+            if (freezes >= STREAK_FREEZE_MAX) {
+                try { showCheer(['You already have the max ' + STREAK_FREEZE_MAX + ' Streak Freezes!']); } catch (e) {}
+                return;
+            }
+            var myCoins = Math.floor(finiteNumber(gameState.coins) || 0);
+            if (myCoins < STREAK_FREEZE_COST) {
+                try { showCheer(['Need ' + STREAK_FREEZE_COST + ' coins for a Streak Freeze!']); } catch (e) {}
+                return;
+            }
+            gameState.coins = myCoins - STREAK_FREEZE_COST;
+            gameState.streakFreezes = freezes + 1;
+            try { writeLocalState(); writeCloudGame(); } catch (e) {}
+            try { updateUI(); } catch (e) {}
+            try { renderCollection(); } catch (e) {}
+            try { showCheer(['\uD83E\uDDCA +1 Streak Freeze! You now have ' + gameState.streakFreezes + '/' + STREAK_FREEZE_MAX + '.']); } catch (e) {}
+        }
+
         function checkStreak() {
             const now = new Date();
             const today = localDateString(new Date(now.getFullYear(), now.getMonth(), now.getDate()));
             const lastLogin = normalizeLastLogin(gameState.lastLogin);
             const cur = Math.max(0, Math.floor(finiteNumber(gameState.streak) || 0));
+            ensureStreakFreezeState(gameState);
             if (!lastLogin) {
                 gameState.streak = Math.max(1, cur);
                 gameState.lastLogin = today;
                 saveGame();
             } else if (lastLogin < today) {
+                var gap = calendarDaysBetween(lastLogin, today);
+                var usedFreezes = 0;
+                if (gap > 1) {
+                    for (var dOff = 1; dOff < gap; dOff++) {
+                        var skippedDay = addDaysToKey(lastLogin, dOff);
+                        if (!isDayFrozen(skippedDay, gameState) && gameState.streakFreezes > 0) {
+                            gameState.streakFreezes--;
+                            gameState.frozenDays[skippedDay] = true;
+                            usedFreezes++;
+                        }
+                    }
+                }
                 gameState.streak = Math.max(1, cur + 1);
                 gameState.lastLogin = today;
                 saveGame();
+                if (usedFreezes > 0) {
+                    try { showCheer(['\uD83E\uDDCA Streak Freeze protected your rest day! Welcome back!']); } catch (e) {}
+                }
             } else if (cur < 1 || gameState.lastLogin !== today) {
                 gameState.streak = Math.max(1, cur);
                 gameState.lastLogin = today;
                 saveGame();
             }
             const streakEl = document.getElementById('streakDisplay');
-            if (streakEl) streakEl.classList.toggle('on-fire', gameState.streak >= 5);
+            if (streakEl) {
+                const frozenNow = isDayFrozen(today, gameState);
+                streakEl.classList.toggle('is-frozen', frozenNow);
+                streakEl.classList.toggle('on-fire', !frozenNow && gameState.streak >= 5);
+            }
         }
         function isStaleNotice(txt) {
             var s = String(txt || '');
@@ -12032,8 +12174,11 @@
             document.getElementById('scoreDisplay').innerText = gameState.score.toString().padStart(6, '0');
             var streakEl = document.getElementById('streakDisplay');
             if (streakEl) {
-                streakEl.innerText = gameState.streak.toString();
-                streakEl.classList.toggle('on-fire', gameState.streak >= 5);
+                var todayKey = localDateString(new Date());
+                var frozenToday = isDayFrozen(todayKey, gameState);
+                streakEl.innerText = frozenToday ? (gameState.streak.toString() + ' \uD83E\uDDCA') : gameState.streak.toString();
+                streakEl.classList.toggle('is-frozen', frozenToday);
+                streakEl.classList.toggle('on-fire', !frozenToday && gameState.streak >= 5);
             }
             document.getElementById('levelDisplay').innerText = gameState.world + "-" + gameState.stage;
             try { paintStagePips(); } catch (e) {}
@@ -14213,6 +14358,13 @@
                 if (hintEl) hintEl.textContent = 'Spend coins on Victory FX & New Worlds — or get 10 first-try wins in a day to unlock one FREE!';
                 if (!grid) return;
                 grid.textContent = '';
+                var freezesOwned = ensureStreakFreezeState(source);
+                var fBtn = document.createElement('button');
+                fBtn.type = 'button';
+                fBtn.className = 'shop-card' + (freezesOwned >= STREAK_FREEZE_MAX ? ' is-equipped' : '');
+                fBtn.innerHTML = '<span class="shop-icon">\uD83E\uDDCA</span><span class="shop-name">Streak Freeze (' + freezesOwned + '/' + STREAK_FREEZE_MAX + ')</span><span class="shop-meta">' + (freezesOwned >= STREAK_FREEZE_MAX ? '\u2713 Max Full' : ('\uD83E\uDE99 ' + STREAK_FREEZE_COST + ' \u00b7 Rest Day')) + '</span>';
+                fBtn.onclick = function () { buyStreakFreeze(); };
+                grid.appendChild(fBtn);
                 var curPack = activeThemePackId();
                 for (i = 0; i < SHOP_WORLD_ITEMS.length; i++) {
                     (function (wItem) {
@@ -14989,6 +15141,22 @@
                 if (sDone >= SHARP_DAILY_GOAL) sharpEl.textContent = '\uD83E\uDDE0 Sharp Brain: ' + SHARP_DAILY_GOAL + '/' + SHARP_DAILY_GOAL + ' first-try wins! Free Shop reward unlocked!';
                 else sharpEl.textContent = '\uD83E\uDDE0 Sharp Brain (1st-try wins): ' + sDone + '/' + SHARP_DAILY_GOAL + ' \u2014 hit ' + SHARP_DAILY_GOAL + ' for a FREE World or Victory FX!';
             }
+            var fRow = document.getElementById('freezeRow');
+            var fBtn = document.getElementById('freezeBtn');
+            var fCount = ensureStreakFreezeState(gameState);
+            var fToday = localDateString(new Date());
+            var fActive = isDayFrozen(fToday, gameState);
+            if (fRow) {
+                fRow.textContent = fActive
+                    ? ('\uD83E\uDDCA Today is a Rest Day! Streak safe (' + fCount + '/' + STREAK_FREEZE_MAX + ' freezes left)')
+                    : ('\uD83E\uDDCA Streak Freezes: ' + fCount + '/' + STREAK_FREEZE_MAX + ' \u2014 Take a guilt-free rest day anytime!');
+            }
+            if (fBtn) {
+                fBtn.disabled = fActive || fCount <= 0;
+                fBtn.textContent = fActive
+                    ? '\u2713 REST DAY ACTIVE TODAY'
+                    : (fCount > 0 ? '\uD83E\uDDCA TAKE A REST DAY (FREEZE TODAY)' : 'GET MORE IN SHOP (40\uD83E\uDE99)');
+            }
         }
 
         function openQuests() {
@@ -15024,6 +15192,9 @@
                 markBundleClaimed();
                 paid += QUEST_BUNDLE_COINS;
                 lines.push('All 3 quests done! +' + QUEST_BUNDLE_COINS + ' bonus coins!');
+                if (awardStreakFreeze()) {
+                    lines.push('+1 \uD83E\uDDCA Streak Freeze earned!');
+                }
                 gameState.characters = sanitizeCharacters(gameState.characters);
                 unlockedCraft = nextMissingCraftCharacter(gameState.characters);
                 if (unlockedCraft) {

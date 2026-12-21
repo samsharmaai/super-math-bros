@@ -2701,6 +2701,106 @@
             color: #7dd3fc !important;
             text-shadow: 0 0 10px rgba(56, 189, 248, 0.85), 2px 2px 0 #082f49 !important;
         }
+        .sc-box { max-width: 490px; }
+        .sc-hero {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 8px 0 12px;
+        }
+        .sc-pill {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 9px;
+            padding: 8px 11px;
+            border-radius: 10px;
+            border: 3px solid #78350f;
+            background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+            color: #1e293b;
+        }
+        .sc-pill.is-ice {
+            border-color: #0284c7;
+            background: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 100%);
+            color: #082f49;
+        }
+        .sc-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 0 0 8px;
+        }
+        .sc-nav-btn {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 10px;
+            padding: 6px 10px;
+            border: 2.5px solid #334155;
+            border-radius: 8px;
+            background: #1e293b;
+            color: #f8fafc;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .sc-nav-btn:disabled { opacity: 0.35; cursor: default; }
+        .sc-month {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 10px;
+            color: #fef08a;
+        }
+        .sc-dow, .sc-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 5px;
+        }
+        .sc-dow {
+            margin-bottom: 5px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 7.5px;
+            color: #94a3b8;
+            text-align: center;
+        }
+        .sc-grid { margin-bottom: 10px; }
+        .sc-day {
+            min-height: 44px;
+            border-radius: 9px;
+            border: 2px solid #334155;
+            background: #17233a;
+            color: #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 3px 2px;
+            font-family: system-ui, -apple-system, sans-serif;
+            font-weight: 800;
+            font-size: 12px;
+        }
+        .sc-day.is-empty {
+            background: transparent;
+            border-color: transparent;
+        }
+        .sc-day.is-played {
+            background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+            border-color: #fde047;
+            color: #1e293b;
+        }
+        .sc-day.is-frozen {
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            border-color: #bae6fd;
+            color: #082f49;
+        }
+        .sc-day.is-today {
+            box-shadow: 0 0 0 2.5px #ffffff, 0 0 10px rgba(253, 224, 71, 0.7);
+        }
+        .sc-icon { font-size: 12px; line-height: 1; }
+        .sc-summary {
+            margin: 0 0 10px;
+            font-size: 8.5px;
+            color: #e2e8f0;
+            line-height: 1.5;
+        }
         @media (max-width: 460px) {
             .pp-title { font-size: 8px; }
             .pp-desc { font-size: 11.5px; }
@@ -3678,7 +3778,7 @@
             <button id="loginBtn" class="login-btn" onclick="appLogin()">LOGIN & PLAY</button>
             <button class="guest-btn" onclick="playAsGuest()">PLAY AS GUEST</button>
             <p class="account-note">Playing as guest keeps progress on this device only. Log in with the same email on every phone and tablet to share friends, coins, and streak.</p>
-            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-12a</p>
+            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-21a</p>
             <button type="button" class="guest-btn collection-menu-btn" onclick="openCollection()">CHARACTER COLLECTION</button>
             <button type="button" class="guest-btn collection-menu-btn tables-menu-btn" onclick="openTimesTables()">× TIMES TABLES STUDY</button>
 
@@ -3722,7 +3822,7 @@
             <button type="button" id="prepPackBtn" class="mode-btn prep-btn" onclick="openPrepPacks()" aria-label="Preparation packs"><span id="prepPackBtnLabel">🎯 PACKS</span></button>
         </div>
         <div id="compactHud" class="compact-hud" aria-label="Compact status">
-            <span class="ch-stat">🔥<span id="cStreak">0</span></span>
+            <button type="button" class="ch-btn" onclick="openStreakCalendar()" aria-label="Streak calendar">🔥<span id="cStreak">0</span></button>
             <span class="ch-stat ch-coins">🪙<span id="cCoins">00</span></span>
             <button type="button" id="cDailyBtn" class="ch-btn" onclick="pokeMysteryBlock()" aria-label="Daily surprise progress">? <span id="cDaily">0/10</span></button>
             <button type="button" id="cQuestBtn" class="ch-btn ch-quest" onclick="openQuests()" aria-label="Today's quests">Q <span id="cQuests">0/3</span></button>
@@ -3760,7 +3860,7 @@
     <div class="hud">
         <div class="hud-item"><span id="playerName" class="hud-name">MARIO</span><span id="scoreDisplay">0000</span></div>
         <div class="hud-item"><span>🪙COINS</span><span class="hud-coins-val">x<span id="coinDisplay">00</span></span></div>
-        <div class="hud-item" onclick="openQuests()" style="cursor:pointer" title="Streak & Rest Days"><span class="streak-title">🔥STREAK</span><span id="streakDisplay">0</span></div>
+        <div class="hud-item" onclick="openStreakCalendar()" style="cursor:pointer" title="Streak Calendar & Rest Days"><span class="streak-title">🔥STREAK</span><span id="streakDisplay">0</span></div>
         <div class="hud-item">
             <span>WORLD <span id="levelDisplay">1-1</span></span>
             <div id="stagePips" class="stage-pips" aria-hidden="true">
@@ -3806,6 +3906,27 @@
                 <button type="button" id="freezeBtn" class="freeze-btn" onclick="freezeToday()">🧊 TAKE A REST DAY (FREEZE TODAY)</button>
             </div>
             <button type="button" class="continue-btn" onclick="closeQuests()">CLOSE</button>
+        </div>
+    </div>
+
+    <div id="streakOverlay" class="collection-overlay" hidden onclick="closeStreakCalendar()">
+        <div class="collection-box sc-box" role="dialog" aria-modal="true" aria-labelledby="scTitle" onclick="event.stopPropagation()">
+            <button type="button" class="modal-close-x" onclick="closeStreakCalendar()" aria-label="Close streak calendar">✕</button>
+            <div class="collection-title" id="scTitle">🔥 STREAK CALENDAR</div>
+            <div id="scHero" class="sc-hero"></div>
+            <div class="sc-nav">
+                <button type="button" id="scPrevBtn" class="sc-nav-btn" onclick="shiftStreakCalMonth(-1)" aria-label="Previous month">◀</button>
+                <span id="scMonthLabel" class="sc-month"></span>
+                <button type="button" id="scNextBtn" class="sc-nav-btn" onclick="shiftStreakCalMonth(1)" aria-label="Next month">▶</button>
+            </div>
+            <div class="sc-dow" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+            <div id="scGrid" class="sc-grid"></div>
+            <p id="scSummary" class="sc-summary"></p>
+            <div id="scFreezeBox" class="freeze-box">
+                <p id="scFreezeRow" class="freeze-row">🧊 Streak Freezes: 2 / 3</p>
+                <button type="button" id="scFreezeBtn" class="freeze-btn" onclick="freezeToday()">🧊 TAKE A REST DAY (FREEZE TODAY)</button>
+            </div>
+            <button type="button" class="continue-btn" onclick="closeStreakCalendar()">CLOSE</button>
         </div>
     </div>
 
@@ -4788,7 +4909,7 @@
         var serverSeen = false;
         var extraCloudDocs = [];
         var cloudStatusText = '';
-        var APP_BUILD = '2026-12-12a';
+        var APP_BUILD = '2026-12-21a';
         var latestKnownBuild = '';
         var playMode = 'classic';
         var pendingTestChoice = null;
@@ -12000,6 +12121,7 @@
             try { saveGame(true); } catch (e) {}
             try { updateUI(); } catch (e) {}
             try { renderQuestList(); } catch (e) {}
+            try { renderStreakCalendar(); } catch (e) {}
             try { showCheer(['\uD83E\uDDCA Rest Day active! Your streak is safe \u2014 enjoy your break!']); } catch (e) {}
         }
 
@@ -12062,6 +12184,150 @@
                 streakEl.classList.toggle('is-frozen', frozenNow);
                 streakEl.classList.toggle('on-fire', !frozenNow && gameState.streak >= 5);
             }
+        }
+
+        var streakCalYear = 0;
+        var streakCalMonth = 0;
+        var SC_MONTH_NAMES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+        function collectPlayedDaysMap() {
+            var map = {};
+            var k;
+            if (currentUserEmail && currentUserEmail !== 'guest' && logActiveDays) {
+                var logKeys = Object.keys(logActiveDays);
+                for (var i = 0; i < logKeys.length; i++) {
+                    k = normalizeLastLogin(logKeys[i]);
+                    if (k && logActiveDays[logKeys[i]]) map[k] = true;
+                }
+            }
+            if (gameState && gameState.dailyCorrectByDay && typeof gameState.dailyCorrectByDay === 'object') {
+                var dcKeys = Object.keys(gameState.dailyCorrectByDay);
+                for (var j = 0; j < dcKeys.length; j++) {
+                    k = normalizeLastLogin(dcKeys[j]);
+                    if (k && Number(gameState.dailyCorrectByDay[dcKeys[j]]) > 0) map[k] = true;
+                }
+            }
+            var ll = normalizeLastLogin(gameState && gameState.lastLogin);
+            if (ll && !isDayFrozen(ll, gameState)) map[ll] = true;
+            return map;
+        }
+
+        function renderStreakCalendar() {
+            var grid = document.getElementById('scGrid');
+            if (!grid) return;
+            var now = new Date();
+            var todayKey = localDateString(new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+            if (!streakCalYear) {
+                streakCalYear = now.getFullYear();
+                streakCalMonth = now.getMonth();
+            }
+            var streakVal = Math.max(0, Math.floor(finiteNumber(gameState.streak) || 0));
+            var freezes = ensureStreakFreezeState(gameState);
+            var hero = document.getElementById('scHero');
+            if (hero) {
+                hero.innerHTML =
+                    '<span class="sc-pill">\uD83D\uDD25 ' + streakVal + '-DAY STREAK</span>' +
+                    '<span class="sc-pill is-ice">\uD83E\uDDCA ' + freezes + '/' + STREAK_FREEZE_MAX + ' FREEZES</span>';
+            }
+            var lbl = document.getElementById('scMonthLabel');
+            if (lbl) lbl.textContent = SC_MONTH_NAMES[streakCalMonth] + ' ' + streakCalYear;
+            var nextBtn = document.getElementById('scNextBtn');
+            if (nextBtn) {
+                nextBtn.disabled = streakCalYear > now.getFullYear() || (streakCalYear === now.getFullYear() && streakCalMonth >= now.getMonth());
+            }
+            var playedMap = collectPlayedDaysMap();
+            var firstDow = (new Date(streakCalYear, streakCalMonth, 1).getDay() + 6) % 7;
+            var daysInMonth = new Date(streakCalYear, streakCalMonth + 1, 0).getDate();
+            var html = '';
+            for (var e = 0; e < firstDow; e++) {
+                html += '<div class="sc-day is-empty" aria-hidden="true"></div>';
+            }
+            var playedCount = 0;
+            var frozenCount = 0;
+            for (var d = 1; d <= daysInMonth; d++) {
+                var key = localDateString(new Date(streakCalYear, streakCalMonth, d));
+                var isFrozen = isDayFrozen(key, gameState);
+                var isPlayed = !isFrozen && !!playedMap[key];
+                var cls = 'sc-day';
+                var icon = '&nbsp;';
+                var title = key;
+                if (isFrozen) {
+                    cls += ' is-frozen';
+                    icon = '\uD83E\uDDCA';
+                    title = key + ' \u00B7 Streak Freeze (Rest Day)';
+                    frozenCount++;
+                } else if (isPlayed) {
+                    cls += ' is-played';
+                    icon = '\uD83D\uDD25';
+                    title = key + ' \u00B7 Played';
+                    playedCount++;
+                }
+                if (key === todayKey) cls += ' is-today';
+                html += '<div class="' + cls + '" data-day="' + key + '" title="' + title + '"><span>' + d + '</span><span class="sc-icon">' + icon + '</span></div>';
+            }
+            grid.innerHTML = html;
+            var sum = document.getElementById('scSummary');
+            if (sum) {
+                sum.textContent = '\uD83D\uDD25 ' + playedCount + ' played \u00B7 \uD83E\uDDCA ' + frozenCount + ' freeze' + (frozenCount === 1 ? '' : 's') + ' this month';
+            }
+            var fRow = document.getElementById('scFreezeRow');
+            var fBtn = document.getElementById('scFreezeBtn');
+            var frozenToday = isDayFrozen(todayKey, gameState);
+            if (fRow) {
+                if (frozenToday) {
+                    fRow.textContent = '\uD83E\uDDCA Rest Day active today! Freezes left: ' + freezes + ' / ' + STREAK_FREEZE_MAX;
+                } else if (freezes > 0) {
+                    fRow.textContent = '\uD83E\uDDCA Streak Freezes: ' + freezes + ' / ' + STREAK_FREEZE_MAX;
+                } else {
+                    fRow.textContent = '\uD83E\uDDCA Streak Freezes: 0 / ' + STREAK_FREEZE_MAX + ' (40 coins in Shop or finish 3 quests)';
+                }
+            }
+            if (fBtn) {
+                if (frozenToday) {
+                    fBtn.textContent = '\uD83E\uDDCA TODAY IS FROZEN \u2014 STREAK SAFE!';
+                    fBtn.disabled = true;
+                    fBtn.classList.add('is-active');
+                } else if (freezes > 0) {
+                    fBtn.textContent = '\uD83E\uDDCA TAKE A REST DAY (FREEZE TODAY)';
+                    fBtn.disabled = false;
+                    fBtn.classList.remove('is-active');
+                } else {
+                    fBtn.textContent = '\uD83E\uDDCA NO FREEZES LEFT';
+                    fBtn.disabled = true;
+                    fBtn.classList.remove('is-active');
+                }
+            }
+        }
+
+        function shiftStreakCalMonth(delta) {
+            var now = new Date();
+            if (!streakCalYear) {
+                streakCalYear = now.getFullYear();
+                streakCalMonth = now.getMonth();
+            }
+            var m = streakCalMonth + delta;
+            var y = streakCalYear;
+            while (m < 0) { m += 12; y--; }
+            while (m > 11) { m -= 12; y++; }
+            if (y > now.getFullYear() || (y === now.getFullYear() && m > now.getMonth())) return;
+            streakCalYear = y;
+            streakCalMonth = m;
+            renderStreakCalendar();
+        }
+
+        function openStreakCalendar() {
+            var el = document.getElementById('streakOverlay');
+            if (!el) return;
+            var now = new Date();
+            streakCalYear = now.getFullYear();
+            streakCalMonth = now.getMonth();
+            renderStreakCalendar();
+            el.hidden = false;
+        }
+
+        function closeStreakCalendar() {
+            var el = document.getElementById('streakOverlay');
+            if (el) el.hidden = true;
         }
         function isStaleNotice(txt) {
             var s = String(txt || '');
@@ -15564,6 +15830,7 @@
             closeTimesTables();
             closePrepPacks();
             closeQuests();
+            closeStreakCalendar();
         });
 
         try {

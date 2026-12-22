@@ -3778,7 +3778,7 @@
             <button id="loginBtn" class="login-btn" onclick="appLogin()">LOGIN & PLAY</button>
             <button class="guest-btn" onclick="playAsGuest()">PLAY AS GUEST</button>
             <p class="account-note">Playing as guest keeps progress on this device only. Log in with the same email on every phone and tablet to share friends, coins, and streak.</p>
-            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-21a</p>
+            <p id="buildStamp" class="account-note" onclick="maybeForceUpdate()">Build 2026-12-22a</p>
             <button type="button" class="guest-btn collection-menu-btn" onclick="openCollection()">CHARACTER COLLECTION</button>
             <button type="button" class="guest-btn collection-menu-btn tables-menu-btn" onclick="openTimesTables()">× TIMES TABLES STUDY</button>
 
@@ -3847,6 +3847,8 @@
                     <button type="button" class="ctrl-opt is-active" data-track="off" role="menuitemradio" onclick="selectMusicTrack('off')"><span>🔇 Music: Off</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
                     <button type="button" class="ctrl-opt" data-track="homealone" role="menuitemradio" onclick="selectMusicTrack('homealone')"><span>🏠 Home Alone: Somewhere in My Memory</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
                     <button type="button" class="ctrl-opt" data-track="minecraft" role="menuitemradio" onclick="selectMusicTrack('minecraft')"><span>⛏️ Minecraft: Sweden</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
+                    <button type="button" class="ctrl-opt" data-track="nether" role="menuitemradio" onclick="selectMusicTrack('nether')"><span>🔥 Nether: Pigstep</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
+                    <button type="button" class="ctrl-opt" data-track="galaxy" role="menuitemradio" onclick="selectMusicTrack('galaxy')"><span>🌌 Galaxy: Gusty Garden</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
                     <button type="button" class="ctrl-opt" data-track="diwali" role="menuitemradio" onclick="selectMusicTrack('diwali')"><span>🪔 Diwali: Festival Music</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
                     <button type="button" class="ctrl-opt" data-track="mario" role="menuitemradio" onclick="selectMusicTrack('mario')"><span>🍄 Super Mario</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
                     <button type="button" class="ctrl-opt" data-track="sonic" role="menuitemradio" onclick="selectMusicTrack('sonic')"><span>💨 Sonic: Palmtree Panic</span><span class="ctrl-opt-check" aria-hidden="true">✓</span></button>
@@ -4909,7 +4911,7 @@
         var serverSeen = false;
         var extraCloudDocs = [];
         var cloudStatusText = '';
-        var APP_BUILD = '2026-12-21a';
+        var APP_BUILD = '2026-12-22a';
         var latestKnownBuild = '';
         var playMode = 'classic';
         var pendingTestChoice = null;
@@ -11012,8 +11014,8 @@
 
         var THEME_PACKS = {
             minecraft: { id: 'minecraft', bodyClass: 'pack-minecraft', shortLabel: '\u26CF\uFE0F CRAFT', sky: '#82c0ff', music: 'minecraft' },
-            nether: { id: 'nether', bodyClass: 'pack-nether', shortLabel: '\uD83D\uDD25 NETHER', sky: '#5b1212', music: 'minecraft', lockedCost: 200 },
-            galaxy: { id: 'galaxy', bodyClass: 'pack-galaxy', shortLabel: '\uD83C\uDF0C GALAXY', sky: '#10183d', music: 'sonic', lockedCost: 250 },
+            nether: { id: 'nether', bodyClass: 'pack-nether', shortLabel: '\uD83D\uDD25 NETHER', sky: '#5b1212', music: 'nether', lockedCost: 200 },
+            galaxy: { id: 'galaxy', bodyClass: 'pack-galaxy', shortLabel: '\uD83C\uDF0C GALAXY', sky: '#10183d', music: 'galaxy', lockedCost: 250 },
             diwali: { id: 'diwali', bodyClass: 'pack-diwali', shortLabel: '\uD83E\uDE94 DIWALI', sky: '#3a1668', music: 'diwali' },
             sonic: { id: 'sonic', bodyClass: 'pack-sonic', shortLabel: '\uD83D\uDCA8 SONIC', sky: '#1676f3', music: 'sonic' },
             homealone: { id: 'homealone', bodyClass: 'pack-homealone', shortLabel: '\uD83C\uDFE0 ALONE', sky: '#0f1f3d', music: 'homealone' },
@@ -11736,6 +11738,29 @@
             }
         }
 
+        function scheduleMinecraftStep(ctx, dest, step, t, stepSec) {
+            var s = step % 32;
+            var chords = [
+                [50, 57, 62, 66],
+                [57, 61, 64, 69],
+                [47, 54, 59, 62],
+                [55, 59, 62, 67]
+            ];
+            var bar = Math.floor(s / 8);
+            var beat = s % 8;
+            var ch = chords[bar];
+            if (beat === 0) {
+                chipVoice(ctx, dest, midiFreq(ch[0]), 'triangle', t, stepSec * 7.2, 0.085);
+                chipVoice(ctx, dest, midiFreq(ch[2]), 'sine', t, stepSec * 6.5, 0.055);
+            } else if (beat === 2) {
+                chipVoice(ctx, dest, midiFreq(ch[1]), 'sine', t, stepSec * 5.2, 0.052);
+            } else if (beat === 4) {
+                chipVoice(ctx, dest, midiFreq(ch[3]), 'triangle', t, stepSec * 4.5, 0.062);
+            } else if (beat === 6) {
+                chipVoice(ctx, dest, midiFreq(ch[2] + 12), 'sine', t, stepSec * 3.0, 0.042);
+            }
+        }
+
         function startChipMusic(mode) {
             stopChipMusic();
             if (!audioCtx) return;
@@ -11745,7 +11770,7 @@
             chipMaster.connect(audioCtx.destination);
             chipStep = 0;
             chipNextTime = audioCtx.currentTime + 0.04;
-            var stepSec = mode === 'diwali' ? 0.106 : (mode === 'homealone' ? 0.094 : (mode === 'xmas' ? 0.098 : 0.095));
+            var stepSec = mode === 'diwali' ? 0.106 : (mode === 'homealone' ? 0.094 : (mode === 'xmas' ? 0.098 : (mode === 'minecraft' || mode === 'nether' ? 0.24 : 0.095)));
             var dest = chipMaster;
             function pump() {
                 if (!chipMaster || chipMaster !== dest) return;
@@ -11753,6 +11778,7 @@
                     if (mode === 'diwali') scheduleDiwaliStep(audioCtx, dest, chipStep, chipNextTime, stepSec);
                     else if (mode === 'homealone') scheduleHomeAloneStep(audioCtx, dest, chipStep, chipNextTime, stepSec);
                     else if (mode === 'xmas') scheduleXmasStep(audioCtx, dest, chipStep, chipNextTime, stepSec);
+                    else if (mode === 'minecraft' || mode === 'nether') scheduleMinecraftStep(audioCtx, dest, chipStep, chipNextTime, stepSec);
                     else scheduleSonicStep(audioCtx, dest, chipStep, chipNextTime, stepSec);
                     chipStep++;
                     chipNextTime += stepSec;
@@ -11766,7 +11792,7 @@
             try {
                 if (window.localStorage) {
                     var t = String(localStorage.getItem('marioMathMusicTrack') || '').trim().toLowerCase();
-                    if (t === 'mario' || t === 'sonic' || t === 'xmas' || t === 'diwali' || t === 'minecraft' || t === 'homealone') return t;
+                    if (t === 'mario' || t === 'sonic' || t === 'xmas' || t === 'diwali' || t === 'minecraft' || t === 'nether' || t === 'galaxy' || t === 'homealone') return t;
                 }
             } catch (e) {}
             var pack = THEME_PACKS[activeThemePackId()];
@@ -11781,6 +11807,8 @@
                 off: '\uD83C\uDFB5 OFF',
                 homealone: '\uD83D\uDD0A ALONE',
                 minecraft: '\uD83D\uDD0A CRAFT',
+                nether: '\uD83D\uDD0A NETHER',
+                galaxy: '\uD83D\uDD0A GALAXY',
                 diwali: '\uD83D\uDD0A DIWALI',
                 mario: '\uD83D\uDD0A MARIO',
                 sonic: '\uD83D\uDD0A SONIC',
@@ -11798,10 +11826,12 @@
 
         var SC_TRACKS = {
             homealone: { url: 'https://soundcloud.com/homealonesc/somewhere-in-my-memory-chorus', label: '\uD83C\uDFE0 Somewhere in My Memory', color: '#b91c1c', border: '#fde047' },
-            minecraft: { url: 'https://soundcloud.com/c418/sweden', label: '\u26CF\uFE0F C418 \u2014 Sweden', color: '#10b981', border: '#34d399' },
+            minecraft: { url: 'https://soundcloud.com/user-158907118/c418-sweden-minecraft-volume-alpha-extended-versionmp3', label: '\u26CF\uFE0F C418 \u2014 Sweden', color: '#10b981', border: '#34d399' },
+            nether: { url: 'https://soundcloud.com/infinited-690315673/pigstep-stereo-mix-minecraft', label: '\uD83D\uDD25 Nether \u2014 Pigstep', color: '#dc2626', border: '#fb923c' },
+            galaxy: { url: 'https://soundcloud.com/dylan-dylan-298845181/gusty-garden-galaxy-super-mario-galaxy', label: '\uD83C\uDF0C Gusty Garden Galaxy', color: '#4f46e5', border: '#a78bfa' },
             diwali: { url: 'https://soundcloud.com/shuvo-ghosh-750404745/diwali-festival-music-instrumental-ncv-no-copyright-vibes', label: '\uD83E\uDE94 Diwali Festival', color: '#f59e0b', border: '#fbbf24' },
             sonic: { url: 'https://soundcloud.com/korey-kery/sonic-cd-02-palmtree-panic', label: '\uD83D\uDCA8 Palmtree Panic', color: '#2563eb', border: '#60a5fa' },
-            xmas: { url: 'https://soundcloud.com/childhoodtv/jingle-bells-instrumental', label: '\uD83C\uDF84 Jingle Bells', color: '#dc2626', border: '#f87171' }
+            xmas: { url: 'https://soundcloud.com/isa-coster/jingle-bells-instrumental', label: '\uD83C\uDF84 Jingle Bells', color: '#dc2626', border: '#f87171' }
         };
         var scWidget = null;
         var scWidgetReady = false;
